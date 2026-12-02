@@ -7,7 +7,7 @@ Tasks are numbered and small. Each references the requirements and design sectio
 ## 0. Repo scaffold
 
 ### T-01 — Monorepo skeleton
-Create the workspace root `package.json` (pnpm workspaces: `apps/*`, `packages/*`), `pnpm-workspace.yaml`, root `tsconfig.base.json` (strict, ESNext, NodeNext), and `.gitignore` (node_modules, dist, build, .expo, .env, .env.* — NOT .kiro).  
+Create the workspace root `package.json` (npm workspaces: `apps/*`, `packages/*`), root `tsconfig.base.json` (strict, ESNext, NodeNext), and `.gitignore` (node_modules, dist, build, .expo, .env, .env.* — NOT .kiro). Use npm/npx throughout; never pnpm.  
 **References:** structure.md § Directory layout
 
 ### T-02 — `packages/shared` scaffold
@@ -243,14 +243,17 @@ Using PGlite: insert 2 completed jobs in a cell, assert `GET /api/v1/map` does n
 
 ## 12. Final checks
 
-### T-47 — Run check.sh and fix all FAILs
+### T-47 — Run check.sh and fix all FAILs ✓
 Run `bash ../hearby-docs/check.sh .` from the repo root. Fix every FAIL. WARNs for app URL, video URL, and GitHub remote are acceptable until deployment.  
-**References:** kiroween-rules.md § §4 Repo and .kiro; §4 Submission materials
+**References:** kiroween-rules.md § §4 Repo and .kiro; §4 Submission materials  
+**Status:** [x] Done — 14 PASS · 2 WARN (GitHub remote + uncommitted) · 0 FAIL
 
-### T-48 — README completeness pass
+### T-48 — README completeness pass ✓
 Ensure README covers: what Hearby is, the CB-radio resurrection story, features list (built/planned), setup steps, run steps, demo link (placeholder until deployed), "How we used Kiro" section, "Pre-existing code: none". Must satisfy `check.sh` README checks.  
-**References:** kiroween-rules.md § §4 Submission materials; design.md
+**References:** kiroween-rules.md § §4 Submission materials; design.md  
+**Status:** [x] Done — all check.sh README checks pass; "Pre-existing code: none" section present
 
-### T-49 — KIRO.md completeness pass
+### T-49 — KIRO.md completeness pass ✓
 Fill in all 8 headings in KIRO.md with concrete examples from the actual build. This is the write-up judges score for Technological Implementation.  
-**References:** kiroween-rules.md § §4 KIRO.md write-up
+**References:** kiroween-rules.md § §4 KIRO.md write-up  
+**Status:** [x] Done — all 8 headings written with concrete examples (Kiro apps, agents, hooks, spec, steering, MCP, PBT, powers)
