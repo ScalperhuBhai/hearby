@@ -3,21 +3,32 @@
   "hooks": [
     {
       "name": "Run vitest on TypeScript save",
-      "event": "PostFileSave",
-      "filters": {
-        "filePattern": "**/*.{ts,tsx}"
+      "description": "Runs the vitest test suite related to the saved file on every .ts or .tsx save.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx)$",
+      "action": {
+        "type": "command",
+        "command": "cd $(git -C \"$(dirname '{{filePath}}')\" rev-parse --show-toplevel) && npx vitest related --run '{{filePath}}'"
       },
-      "command": "cd $(git rev-parse --show-toplevel) && pnpm vitest run --reporter=verbose 2>&1 | tail -40"
+      "timeout": 120
     },
     {
       "name": "Rules check and secret scan on stop",
-      "event": "Stop",
-      "prompt": "You are the Hearby rules-checker agent. Do both of the following, then report findings.\n\n1. RULES CHECK: Read .kiro/steering/kiroween-rules.md in full. Then check the repo against every item in that checklist:\n   - Is /.kiro present at the repo root and tracked by git?\n   - Is .kiro absent from .gitignore?\n   - Is LICENSE present with MIT text?\n   - Does README.md contain setup/run instructions, a Kiro section, and 'Pre-existing code: none'?\n   - Is KIRO.md present with all 8 required headings?\n   - Are there no features claimed in README or KIRO.md that are not yet implemented?\n   Report each item as PASS or FAIL with a one-line reason.\n\n2. SECRET SCAN: Search the entire repo (excluding node_modules, .git, dist, build) for patterns that look like leaked secrets: API keys, JWT secrets, database passwords, private keys, tokens hardcoded in source files. Flag any .env files that are tracked by git. Report each finding as a file path and line number.\n\nIf any FAIL or secret is found, list the exact files and lines that need fixing. Do not auto-fix — report only."
+      "description": "Audits the repo against the Kiroween compliance checklist and scans for leaked secrets.",
+      "trigger": "Stop",
+      "action": {
+        "type": "agent",
+        "prompt": "You are the Hearby rules-checker agent. Do both of the following, then report findings.\n\n1. RULES CHECK: Read .kiro/steering/kiroween-rules.md in full. Then check the repo against every item in that checklist:\n   - Is /.kiro present at the repo root and tracked by git?\n   - Is .kiro absent from .gitignore?\n   - Is LICENSE present with standard MIT text and 'Copyright (c) 2026 Hearby contributors'?\n   - Does README.md contain setup/run instructions, a Kiro section, and a pre-existing code disclosure?\n   - Is KIRO.md present with all 8 required headings?\n   - Are there no features claimed in README or KIRO.md that are not yet implemented?\n   - Are pnpm commands absent (use npm/npx only)?\n   Report each item as PASS or FAIL with a one-line reason.\n\n2. SECRET SCAN: Search the entire repo (excluding node_modules, .git, dist, build) for patterns that look like leaked secrets: API keys, JWT secrets, database passwords, private keys, tokens hardcoded in source files. Flag any .env files that are tracked by git. Report each finding as a file path and line number.\n\nIf any FAIL or secret is found, list the exact files and lines that need fixing. Do not auto-fix — report only."
+      }
     },
     {
       "name": "Sync README after task",
-      "event": "PostTaskExec",
-      "prompt": "Review the current state of the Hearby repo and update README.md if needed:\n- Move any feature from the 'Planned' list to the 'Built' list if its implementation tasks (per .kiro/specs/hearby-core/tasks.md) are complete and the code exists.\n- Do not mark anything as built unless you can see the implementing code in the repo.\n- Do not add new sections or change the structure of README.md.\n- If no changes are needed, do nothing and say 'README is up to date'.\nKeep the update minimal and accurate."
+      "description": "Updates the README built/planned feature lists to reflect the current state of the codebase after a task completes.",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "agent",
+        "prompt": "Review the current state of the Hearby repo and update README.md if needed:\n- Move any feature from the 'Planned' list to the 'Built' list if its implementation tasks (per .kiro/specs/hearby-core/tasks.md) are complete and the code exists.\n- Do not mark anything as built unless you can see the implementing code in the repo.\n- Do not add new sections or change the structure of README.md.\n- If no changes are needed, do nothing and say 'README is up to date'.\nKeep the update minimal and accurate."
+      }
     }
   ]
 }

@@ -46,13 +46,13 @@ Not in the demo (planned for later): real UPI payments, worker ID verification, 
 
 ## Pre-existing code: none
 
-This project was created from scratch after 30 October 2026, 9:00 am PT, for the Kiroween 2026 hackathon. No pre-existing proprietary code was incorporated. Standard open-source frameworks and libraries (Expo, Express, etc.) are used under their own licences.
+This project was created from scratch after 30 October 2026, 9:00 am PT, for the Kiroween 2026 hackathon. No pre-existing code was incorporated. Standard open-source frameworks and libraries (Expo, Express, etc.) are used under their own licences.
 
 ---
 
 ## Setup
 
-**Prerequisites:** Node 22, pnpm 9+, Postgres 16, Redis 7.
+**Prerequisites:** Node 22, npm 10+, Postgres 16, Redis 7.
 
 ```bash
 # 1. Clone
@@ -60,32 +60,32 @@ git clone https://github.com/<owner>/hearby.git
 cd hearby
 
 # 2. Install dependencies
-pnpm install
+npm install
 
 # 3. Configure environment
 cp apps/server/.env.example apps/server/.env
 # Edit apps/server/.env — set DATABASE_URL, REDIS_URL, JWT_SECRET (min 32 chars)
 
 # 4. Run database migrations
-pnpm --filter @hearby/server migrate
+npm run migrate --workspace=apps/server
 
 # 5. Start the API server (development)
-pnpm --filter @hearby/server dev
+npm run dev --workspace=apps/server
 
 # 6. Start the Expo app (web, in a second terminal)
-pnpm --filter @hearby/app start --web
+npm run start --workspace=apps/app -- --web
 ```
 
 The web app opens at `http://localhost:8081`. The API runs at `http://localhost:3000`.
 
 **Run all tests:**
 ```bash
-pnpm test
+npm test
 ```
 
 **Run property-based tests only:**
 ```bash
-pnpm --filter @hearby/shared test
+npm test --workspace=packages/shared
 ```
 
 ---

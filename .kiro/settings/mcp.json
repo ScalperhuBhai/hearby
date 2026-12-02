@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "postgres": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "${DATABASE_URL}"
+      ],
+      "description": "Postgres MCP server for direct DB introspection during development. Allows querying the Hearby dev database, inspecting schema, running ad-hoc SQL, and verifying migration state without leaving the editor."
+    }
+  }
+}
