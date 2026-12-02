@@ -10,6 +10,8 @@ export * from './geo.js';
 export * from './booking.js';
 export * from './demand.js';
 export * from './ids.js';
+export * from './radioprint.js';
+export * from './chirp.js';
 // types.ts re-exports only symbols not already in the above modules
 export {
   signalLevel,

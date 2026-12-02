@@ -3,6 +3,7 @@ import { api } from '../lib/api';
 import { DEMO_RESIDENT, DEMO_WORKER } from '../lib/config';
 import { getLocation } from '../lib/location';
 import { RtClient } from '../lib/rt';
+import { useRadioPrintPublisher } from '../lib/radioprint/useRadioPrint';
 import { getItem, removeItem, setItem } from '../lib/storage';
 import type { ChannelInfo, Session, SessionUser } from '../lib/types';
 
@@ -48,6 +49,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [rt, setRt] = useState<RtClient | null>(null);
   const [booted, setBooted] = useState(false);
   const rtRef = useRef<RtClient | null>(null);
+  useRadioPrintPublisher(session?.token, session?.demo, session?.user.id);
 
   // Restore on mount (per-tab active session; shared demo sessions; ?as=worker opens the other side).
   useEffect(() => {

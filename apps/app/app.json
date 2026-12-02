@@ -14,7 +14,8 @@
         {
           "locationWhenInUsePermission": "Hearby uses your location to find your local channel. Others only ever see a distance band."
         }
-      ]
+      ],
+      "./plugins/withRadioPrint"
     ],
     "web": {
       "bundler": "metro",
@@ -25,7 +26,11 @@
       "package": "app.hearby.channel",
       "permissions": [
         "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
+        "ACCESS_COARSE_LOCATION",
+        "NEARBY_WIFI_DEVICES",
+        "BLUETOOTH_SCAN",
+        "BLUETOOTH_ADVERTISE",
+        "BLUETOOTH_CONNECT"
       ]
     },
     "experiments": {

@@ -15,6 +15,13 @@ describe('key components', () => {
     expect(html).toContain('40 m');
     expect(html).not.toMatch(/phone|lng|\brisk\b|address/i);
   });
+  it('ribbon shows the Radio-confirmed badge only for radio-matched people, never metres from radio', () => {
+    const base = { handle: 'a', role: 'worker', trade: 'plumber' as const, distanceBand: '~20 m' as const, jobs: 1, verifiedJobs: 1, trustLevel: 'building' };
+    const yes = renderToStaticMarkup(<Ribbon people={[{ ...base, radioConfirmed: true, radioLevel: 'building' }]} />);
+    const no = renderToStaticMarkup(<Ribbon people={[{ ...base, radioConfirmed: false, radioLevel: null }]} />);
+    expect(yes).toContain('Radio-confirmed');
+    expect(no).not.toContain('Radio-confirmed');
+  });
   it('empty ribbon explains the static', () => {
     expect(renderToStaticMarkup(<Ribbon people={[]} />)).toContain('Nobody else is tuned in');
   });

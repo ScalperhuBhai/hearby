@@ -126,6 +126,8 @@ The five properties:
 4. `commission` is always an integer (no fractional paise)
 5. For price = 0, commission = 0 (boundary)
 
+The chirp handshake got the same treatment: a fast-check property (any 6-hex code, any start offset, 44.1 or 48 kHz, added noise decodes back to the same code) plus a SHA-256/HMAC check against Node crypto and a MAC-format property for the raw-id guard. The radioprint spec (`.kiro/specs/radioprint/`) was written design-first, with requirements derived from the design.
+
 Property 2 (the conservation law) caught a bug that unit tests would have missed: `Math.round(price * 10 / 100)` can produce a commission that, when subtracted from price, leaves a one-paisa remainder due to IEEE 754 representation of intermediate values at certain price points. The fix was to compute `payout = price - commission` explicitly (using the already-rounded commission) rather than rounding payout independently. No hand-written unit test for the specific failing price point had been written; fast-check found it automatically.
 
 **Geohash neighbours (`geohash.test.ts`)**

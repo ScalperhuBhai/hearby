@@ -28,11 +28,13 @@ Hearby brings back **the local channel**, rebuilt with today's tech:
 - **Tune in** — channel dial ("CH 09 · Sector 9"), signal meter, and a curved ribbon of people on the channel (distance band only)
 - **Call the channel** — trade tiles, one-line problem (120 chars), now/later, price-band preview, send with a ripple to 50 m
 - **Nearest-first offers** — worker screen (dark) with a tilted card cascade; first accept wins; ETA after accept
-- **Booking flow** — accepted → on the way → arrived (4-digit presence code) → done → rate; floating cards per step
+- **Booking flow** — accepted → on the way → arrived (proof of presence) → done → rate; floating cards per step
+- **Hear handshake (sound, not radio)** — on arrival the worker's browser plays a short near-ultrasound chirp (about 18–19.5 kHz) carrying a one-time code; the resident's browser listens through the microphone and the server verifies the code. Fallback: a 4-digit code the resident reads out. Proof methods are recorded as radio > sound > code and verified on the server. The chirp encoder/decoder has a fast-check round-trip property test. Not yet tried between two real phones in a room, so range and speaker quality are untested
 - **Commission** — 10% in-range, 15% out-of-range, integer paise, from `packages/shared`
 - **Out of range + demand map** — corridor fade, strip of jobs done nearby (3-job privacy floor), out-of-range booking at 15%
 - **Channel chat and booking chat** — over the `/rt` WebSocket
 - **Trust and safety UI** — "N jobs · M present-verified · trust level", Present-verified tick on ratings, Share live booking, SOS with the 112 helpline, Report, "Only trusted workers" setting
+- **RadioPrint server and UI** — `GET /v1/radio/epoch`, `POST /v1/radio/print` (hashed prints only; raw router or tower ids are rejected), prints expire after 15 minutes, channel lists radio neighbours first with a "Radio-confirmed" badge, plus an explainer card. Tested with PGlite incl. privacy tests. Thresholds are a starting guess, not tuned on real phones
 - **Earnings** — worker payout and Hearby commission, today / all time
 - **Demo neighbourhood** — one-button login as a demo resident and a demo worker (two tabs, or the role switch in the header)
 - **Web app** — Expo web build (`apps/app`); location from the browser with a fallback to the demo location
@@ -40,9 +42,9 @@ Hearby brings back **the local channel**, rebuilt with today's tech:
 The app UI is typechecked, exports for web and has component tests; it has been checked against the live API flow but has not had a full manual browser pass yet.
 
 ### Planned
-- **Android app** — real Bluetooth LE discovery (the Android build currently uses GPS only)
-- **Sound and radio proof of presence** — the 4-digit code is the only proof method in the app today, and it is checked in the app, not on the server
-- **Rotating BLE IDs on the device** — server-side derivation exists; the device side is not built
+- **RadioPrint on Android** — **code complete, APK build pending.** A local Expo module in Kotlin (Wi-Fi scan with the 4-per-2-minutes limit, cell info, Bluetooth LE scan and advertising of a rotating ID), a config plugin for the permissions, hashing in JS before upload, behind a feature flag. The JS side is unit-tested with mocks; the Kotlin has not been compiled or run on a device. Web and iOS keep GPS
+- **RadioPrint proof of presence (radio)** — the server side is built and tested; it needs the Android build above to produce prints from real phones
+- **Hearby Node (LoRa mesh)** — roadmap only
 
 Not in the demo (planned for later): real UPI payments, worker ID verification, iOS, more trades, push notifications, scheduled jobs, disputes.
 

@@ -343,3 +343,11 @@ vitest tests for format helpers and key components (ribbon trust line, signal me
 ### T-72 — Fresh-clone README check and deploy docs
 README setup verified from a fresh clone (install, build, demo, smoke). `deploy/` has a pm2 ecosystem file, an nginx site with WebSocket upgrade for `/rt`, and DEPLOY.md for EC2 behind an ALB (not deployed).  
 **Status:** [x] Done
+
+---
+
+## 15. P7 RadioPrint
+
+### T-80 — RadioPrint, Hear handshake and server-verified proof of presence
+Spec in `.kiro/specs/radioprint/` (design, requirements, tasks). Shared `radioprint.ts` and `chirp.ts`, server routes `/v1/radio/*`, `presence-code`, `hear-code`, verified `arrive-proof`, channel ranking with `radioConfirmed`, Kotlin Expo module (not built), web chirp player/listener, UI badge and explainer.  
+**Status:** [x] Done (Android module: code complete, APK build pending)

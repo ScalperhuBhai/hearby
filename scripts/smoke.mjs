@@ -204,7 +204,9 @@ try {
     await ctx.rWs.waitFor((x) => x.type === 'BOOKING_UPDATED' && x.state === 'on_the_way');
     const noProof = await ev('arrived');
     check(noProof.status === 422, `arrived without proof gave ${noProof.status}`);
-    const pr = await api('POST', `/v1/bookings/${ctx.bookingId}/arrive-proof`, ctx.rTok, { method: 'code', code: '1234' });
+    const pcode = await api('GET', `/v1/bookings/${ctx.bookingId}/presence-code`, ctx.rTok);
+    check(pcode.status === 200 && /^\d{4}$/.test(pcode.data?.code ?? ''), `presence-code ${pcode.status}`);
+    const pr = await api('POST', `/v1/bookings/${ctx.bookingId}/arrive-proof`, ctx.wTok, { method: 'code', code: pcode.data.code });
     check(pr.status === 200, `proof ${pr.status} ${JSON.stringify(pr.json)}`);
     const arr = await ev('arrived');
     check(arr.status === 200 && arr.data.state === 'arrived', `arrived ${arr.status}`);

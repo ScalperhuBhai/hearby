@@ -137,8 +137,12 @@ describe('Happy path: full booking lifecycle', () => {
   });
 
   test('POST /v1/bookings/:id/arrive-proof — submit proof', async () => {
-    const res = await postJson(app, `/v1/bookings/${bookingId}/arrive-proof`, { method: 'code', code: '1234' }, workerToken);
+    const wrong = await postJson(app, `/v1/bookings/${bookingId}/arrive-proof`, { method: 'code', code: 'zzzz' }, workerToken);
+    expect(wrong.status).toBe(422);
+    const pc = await getJson(app, `/v1/bookings/${bookingId}/presence-code`, residentToken);
+    const res = await postJson(app, `/v1/bookings/${bookingId}/arrive-proof`, { method: 'code', code: pc.body.data.code, strength: 1 }, workerToken);
     expect(res.status).toBe(200);
+    expect(res.body.data.strength).toBe(0.4);
     expect(res.body.ok).toBe(true);
   });
 

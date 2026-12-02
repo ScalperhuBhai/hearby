@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { Body, Card, ErrorNote, GhostButton, Label, PrimaryButton, Screen } from '../src/components/ui';
 import { ChannelDial, CardCylinder } from '../src/components/radio';
 import { Ribbon } from '../src/components/Ribbon';
+import { RadioPrintCard } from '../src/components/RadioPrintCard';
 import { DemoPanel } from '../src/components/DemoPanel';
 import { useSession } from '../src/state/session';
 import { findActiveBooking } from '../src/lib/useAwaitBooking';
@@ -50,6 +51,7 @@ export default function Tune() {
       <View style={{ alignItems: 'center' }}>
         <GhostButton title="Nobody near? Jobs done nearby" tone="blue" onPress={() => router.push('/range' as never)} />
       </View>
+      <RadioPrintCard />
       <DemoPanel />
     </Screen>
   );

@@ -42,9 +42,3 @@ export function isInRange(band: DistanceBand): boolean {
   return band === '<10 m' || band === '~20 m' || band === '~40 m';
 }
 
-/** 4-digit presence code shown to the resident, typed in by the worker on arrival. */
-export function presenceCode(bookingId: string): string {
-  let h = 2166136261;
-  for (const c of bookingId) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
-  return String(h % 10000).padStart(4, '0');
-}

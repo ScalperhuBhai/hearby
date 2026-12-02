@@ -21,8 +21,9 @@ import { requireAuth } from '../middleware/auth.js';
 import { getPool } from '../db/pool.js';
 import {
   calcCommission, calcPayout, canWorkerTransition, canCancel,
-  toPaise,
+  toPaise, MATCH_BUILDING,
 } from '@hearby/shared';
+import { presenceCodeFor, issueHearCode, consumeHearCode, scoreUsers, codeLocked, noteMiss } from '../radio/radio.js';
 import { sendToUser } from '../ws/connections.js';
 import { getPubSub } from '../ws/pubsub.js';
 import { logger } from '../logger.js';
@@ -240,36 +241,71 @@ bookingsRouter.post('/:id/rate', requireAuth, async (req, res) => {
   });
 });
 
-bookingsRouter.post('/:id/arrive-proof', requireAuth, async (req, res) => {
-  const user = req.user!;
-  const bookingId = req.params['id']!;
+/** Strength is set by the server: radio > sound > code. The client cannot choose it. */
+const PROOF_STRENGTH = { radio: 1.0, sound: 0.7, code: 0.4 } as const;
 
+async function loadPartyBooking(req: import('express').Request, res: import('express').Response) {
+  const user = req.user!;
+  const pool = await getPool();
+  const { rows } = await pool.query(
+    'SELECT state, worker_id, resident_id FROM booking WHERE id = $1',
+    [req.params['id']!],
+  );
+  if (!rows.length) {
+    res.status(404).json({ ok: false, error: { code: 'NOT_FOUND', message: 'Booking not found' } });
+    return null;
+  }
+  const b = rows[0]!;
+  if (b['worker_id'] !== user.id && b['resident_id'] !== user.id) {
+    res.status(403).json({ ok: false, error: { code: 'FORBIDDEN', message: 'Not a party to this booking' } });
+    return null;
+  }
+  return { user, pool, booking: b };
+}
+
+/** Resident reads the 4-digit presence code and says it to the worker at the door. */
+bookingsRouter.get('/:id/presence-code', requireAuth, async (req, res) => {
+  const ctx = await loadPartyBooking(req, res);
+  if (!ctx) return;
+  if (ctx.booking['resident_id'] !== ctx.user.id) {
+    res.status(403).json({ ok: false, error: { code: 'FORBIDDEN', message: 'Only the resident can read the presence code' } });
+    return;
+  }
+  res.json({ ok: true, data: { code: presenceCodeFor(req.params['id']!) } });
+});
+
+/** Worker gets a one-time code to play as the sound handshake. */
+bookingsRouter.get('/:id/hear-code', requireAuth, async (req, res) => {
+  const ctx = await loadPartyBooking(req, res);
+  if (!ctx) return;
+  if (ctx.booking['worker_id'] !== ctx.user.id) {
+    res.status(403).json({ ok: false, error: { code: 'FORBIDDEN', message: 'Only the worker plays the sound handshake' } });
+    return;
+  }
+  if (!['on_the_way', 'arrived'].includes(ctx.booking['state'] as string)) {
+    res.status(422).json({ ok: false, error: { code: 'INVALID_STATE', message: 'Hear code is issued while on the way' } });
+    return;
+  }
+  res.json({ ok: true, data: await issueHearCode(req.params['id']!) });
+});
+
+bookingsRouter.post('/:id/arrive-proof', requireAuth, async (req, res) => {
+  const bookingId = req.params['id']!;
   const proofSchema = z.object({
     method: z.enum(['radio', 'sound', 'code']),
-    code: z.string().optional(),         // 4-digit code for method 'code'
-    strength: z.number().min(0).max(1).optional(),
-  });
+    code: z.string().max(12).optional(),
+  }).passthrough();   // client-supplied strength and other extras are ignored
   const parsed = proofSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(422).json({ ok: false, error: { code: 'VALIDATION', message: parsed.error.message } });
     return;
   }
-  const { method, strength = 1.0 } = parsed.data;
+  const { method, code } = parsed.data;
 
-  const pool = await getPool();
-  const { rows } = await pool.query(
-    'SELECT state, worker_id, resident_id FROM booking WHERE id = $1',
-    [bookingId],
-  );
-  if (!rows.length) {
-    res.status(404).json({ ok: false, error: { code: 'NOT_FOUND', message: 'Booking not found' } });
-    return;
-  }
-  const booking = rows[0]!;
-  if (booking['worker_id'] !== user.id && booking['resident_id'] !== user.id) {
-    res.status(403).json({ ok: false, error: { code: 'FORBIDDEN', message: 'Not a party to this booking' } });
-    return;
-  }
+  const ctx = await loadPartyBooking(req, res);
+  if (!ctx) return;
+  const { user, pool, booking } = ctx;
+  const isWorker = booking['worker_id'] === user.id;
 
   const allowedStates = ['accepted', 'on_the_way', 'arrived'];
   if (!allowedStates.includes(booking['state'] as string)) {
@@ -277,6 +313,39 @@ bookingsRouter.post('/:id/arrive-proof', requireAuth, async (req, res) => {
     return;
   }
 
+  if (method === 'radio') {
+    const score = await scoreUsers(booking['worker_id'] as string, booking['resident_id'] as string);
+    if (score === null || score < MATCH_BUILDING) {
+      res.status(422).json({ ok: false, error: { code: 'NO_RADIO_MATCH', message: 'The two phones do not hear the same radio sky yet' } });
+      return;
+    }
+  } else {
+    if (codeLocked(bookingId)) {
+      res.status(429).json({ ok: false, error: { code: 'TOO_MANY_TRIES', message: 'Too many wrong codes. Try again in a few minutes.' } });
+      return;
+    }
+    let ok = false;
+    if (method === 'sound') {
+      if (isWorker) {
+        res.status(403).json({ ok: false, error: { code: 'FORBIDDEN', message: 'The resident confirms the sound handshake' } });
+        return;
+      }
+      ok = typeof code === 'string' && /^[0-9a-f]{6}$/.test(code) && await consumeHearCode(bookingId, code);
+    } else {
+      if (!isWorker) {
+        res.status(403).json({ ok: false, error: { code: 'FORBIDDEN', message: 'The worker types the code the resident reads out' } });
+        return;
+      }
+      ok = typeof code === 'string' && code === presenceCodeFor(bookingId);
+    }
+    if (!ok) {
+      noteMiss(bookingId);
+      res.status(422).json({ ok: false, error: { code: 'BAD_CODE', message: 'That code does not match' } });
+      return;
+    }
+  }
+
+  const strength = PROOF_STRENGTH[method];
   const proofId = uuidv4();
   await pool.query(
     `INSERT INTO presence_proof (id, booking_id, method, strength) VALUES ($1, $2, $3, $4)`,
@@ -312,11 +381,14 @@ bookingsRouter.get('/:id', requireAuth, async (req, res) => {
     return;
   }
   const r = rows[0]!;
+  const { rows: pr } = await pool.query(
+    'SELECT method FROM presence_proof WHERE booking_id = $1 ORDER BY strength DESC, created_at DESC LIMIT 1', [bookingId]);
   res.json({
     ok: true,
     data: {
       id: r['id'],
       state: r['state'],
+      proofMethod: (pr[0]?.['method'] as string | undefined) ?? null,
       pricePaise: r['price_paise'],
       commissionPaise: r['commission_paise'],
       workerPayoutPaise: r['worker_payout_paise'],

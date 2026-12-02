@@ -19,6 +19,7 @@ import { demandRouter } from '../../src/routes/demand.js';
 import { earningsRouter } from '../../src/routes/earnings.js';
 import { reportsRouter } from '../../src/routes/reports.js';
 import { demoRouter } from '../../src/routes/demo.js';
+import { radioRouter } from '../../src/routes/radio.js';
 
 /** Simple no-op in-memory pub/sub for tests. */
 class NoopPubSub implements PubSub {
@@ -55,6 +56,7 @@ export function createTestApp(pool: DbPool) {
   app.use('/v1/earnings', earningsRouter);
   app.use('/v1/reports', reportsRouter);
   app.use('/v1/demo', demoRouter);
+  app.use('/v1/radio', radioRouter);
 
   return app;
 }

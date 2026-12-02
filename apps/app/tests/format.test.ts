@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandTile, channelLabel, etaMinutes, isInRange, meterBars, presenceCode, rupees, trustLabel } from '../src/lib/format';
+import { bandTile, channelLabel, etaMinutes, isInRange, meterBars, rupees, trustLabel } from '../src/lib/format';
 
 describe('format helpers', () => {
   it('formats paise as rupees', () => {
@@ -19,11 +19,6 @@ describe('format helpers', () => {
     const a = channelLabel('te7ut4q');
     expect(a).toEqual(channelLabel('te7ut4q'));
     expect(a.ch).toMatch(/^CH \d{2}$/);
-  });
-  it('presence code is 4 digits and deterministic', () => {
-    const c = presenceCode('b1c2d3e4-0000-4000-8000-123456789abc');
-    expect(c).toMatch(/^\d{4}$/);
-    expect(c).toBe(presenceCode('b1c2d3e4-0000-4000-8000-123456789abc'));
   });
   it('trust label shows jobs, present-verified and level', () => {
     expect(trustLabel(15, 12, 'trusted')).toBe('15 jobs · 12 present-verified · trusted');

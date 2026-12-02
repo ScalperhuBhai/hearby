@@ -13,6 +13,7 @@ import { dispatchOffers } from '../routes/jobs.js';
 import { sendToUser } from '../ws/connections.js';
 import { getPubSub } from '../ws/pubsub.js';
 import { logger } from '../logger.js';
+import { purgeExpiredPrints } from '../radio/radio.js';
 import { DEMO_HANDLES } from '../seed/seed.js';
 
 export function startExpiryJob(pool: DbPool): NodeJS.Timeout {
@@ -21,6 +22,7 @@ export function startExpiryJob(pool: DbPool): NodeJS.Timeout {
 
 export async function runExpiryCheck(pool: DbPool): Promise<void> {
   try {
+    await purgeExpiredPrints();
     // Demo neighbourhood keep-alive: seeded neighbours stay "on the channel" (off in production).
     if (process.env['NODE_ENV'] !== 'production' && process.env['DEMO_KEEPALIVE'] !== '0') {
       await pool.query(

@@ -28,6 +28,7 @@ import { demandRouter } from './routes/demand.js';
 import { earningsRouter } from './routes/earnings.js';
 import { reportsRouter } from './routes/reports.js';
 import { demoRouter } from './routes/demo.js';
+import { radioRouter } from './routes/radio.js';
 import { startExpiryJob } from './jobs/expiry.js';
 
 const PORT = Number(process.env['PORT'] ?? 47100);
@@ -88,6 +89,7 @@ export async function createApp() {
   app.use('/v1/earnings', earningsRouter);
   app.use('/v1/reports', reportsRouter);
   app.use('/v1/demo', demoRouter);
+  app.use('/v1/radio', radioRouter);
 
   // Static front ends: landing at /, Expo web export at /app/ (single origin for the demo).
   const here = path.dirname(fileURLToPath(import.meta.url));

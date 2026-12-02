@@ -14,7 +14,8 @@ import { z } from 'zod';
 import { requireAuth } from '../middleware/auth.js';
 import { getPool } from '../db/pool.js';
 import { encode, neighbours, distanceM, toDistanceBand } from '@hearby/shared';
-import { signalLevel } from '@hearby/shared';
+import { signalLevel, printSimilarity, radioLevel, type RadioLevel } from '@hearby/shared';
+import { freshPrints } from '../radio/radio.js';
 import { sendToChannel, channelMemberCount } from '../ws/connections.js';
 import { getPubSub } from '../ws/pubsub.js';
 
@@ -95,11 +96,11 @@ presenceRouter.get('/channel', requireAuth, async (req, res) => {
   const cells = [myGeohash, ...neighbours(myGeohash)];
   const placeholders = cells.map((_, i) => `$${i + 2}`).join(',');
 
-  const { rows: presRows } = await pool.query(
-    `SELECT p.user_id, p.lat, p.lng, p.last_seen,
-            u.handle, u.role, u.trade, u.verified_jobs, u.report_frozen,
+  const USER_COLS = `u.handle, u.role, u.trade, u.verified_jobs, u.report_frozen,
             (SELECT COUNT(*) FROM booking b WHERE b.worker_id = u.id
-               AND b.state IN ('done','rated')) AS jobs_done
+               AND b.state IN ('done','rated')) AS jobs_done`;
+  const { rows: presRows } = await pool.query(
+    `SELECT p.user_id, p.lat, p.lng, p.last_seen, ${USER_COLS}
      FROM presence p
      JOIN "user" u ON u.id = p.user_id
      WHERE p.geohash7 = ANY(ARRAY[${placeholders}]::text[])
@@ -108,25 +109,63 @@ presenceRouter.get('/channel', requireAuth, async (req, res) => {
     [user.id, ...cells],
   );
 
-  // Filter to 50 m and return distance band only
-  const people = [];
-  for (const row of presRows) {
-    const dist = distanceM({ lat: myLat, lng: myLng }, { lat: row['lat'] as number, lng: row['lng'] as number });
-    if (dist <= 150) {  // include up to 150 m for display
-      people.push({
-        handle: row['handle'] as string,
-        role: row['role'] as string,
-        trade: (row['trade'] as string | null) ?? null,
-        distanceBand: toDistanceBand(dist),
-        jobs: Number(row['jobs_done'] ?? 0),
-        verifiedJobs: Number(row['verified_jobs'] ?? 0),
-        trustLevel: row['report_frozen'] ? 'new'
-          : Number(row['verified_jobs'] ?? 0) >= 10 ? 'trusted'
-          : Number(row['verified_jobs'] ?? 0) >= 1 ? 'building' : 'new',
-        // No lat, lng, phone
-      });
+  // RadioPrint: score every fresh print in this epoch against mine (levels only leave the server).
+  const radio = new Map<string, { level: RadioLevel; score: number }>();
+  const prints = await freshPrints();
+  const mine = prints.get(user.id);
+  if (mine) {
+    for (const [uid, p] of prints) {
+      if (uid === user.id) continue;
+      const score = printSimilarity(mine, p);
+      const level = radioLevel(score);
+      if (level) radio.set(uid, { level, score });
     }
   }
+
+  interface Cand { userId: string; row: Record<string, unknown>; band: ReturnType<typeof toDistanceBand> | null; dist: number }
+  const cands = new Map<string, Cand>();
+  for (const row of presRows) {
+    const dist = distanceM({ lat: myLat, lng: myLng }, { lat: row['lat'] as number, lng: row['lng'] as number });
+    if (dist <= 150) cands.set(row['user_id'] as string, { userId: row['user_id'] as string, row, band: toDistanceBand(dist), dist });  // include up to 150 m for display
+  }
+  // Radio neighbours that GPS did not place nearby (indoors, apartment blocks)
+  const missing = [...radio.keys()].filter((id) => !cands.has(id));
+  if (missing.length) {
+    const { rows: extra } = await pool.query(
+      `SELECT u.id AS user_id, ${USER_COLS} FROM "user" u WHERE u.id = ANY($1::uuid[])`,
+      [missing],
+    );
+    for (const row of extra) {
+      const level = radio.get(row['user_id'] as string)!.level;
+      // A coarse band from the radio level, never a distance claim
+      cands.set(row['user_id'] as string, { userId: row['user_id'] as string, row, band: level === 'building' ? '~20 m' : '~40 m', dist: level === 'building' ? 20 : 40 });
+    }
+  }
+
+  const ordered = [...cands.values()].sort((x, y) => {
+    const rx = radio.get(x.userId), ry = radio.get(y.userId);
+    if (rx && !ry) return -1;
+    if (!rx && ry) return 1;
+    if (rx && ry && rx.score !== ry.score) return ry.score - rx.score;
+    return x.dist - y.dist;
+  });
+
+  const people = ordered.map(({ userId, row, band }) => {
+    const r = radio.get(userId);
+    const vj = Number(row['verified_jobs'] ?? 0);
+    return {
+      handle: row['handle'] as string,
+      role: row['role'] as string,
+      trade: (row['trade'] as string | null) ?? null,
+      distanceBand: band,
+      jobs: Number(row['jobs_done'] ?? 0),
+      verifiedJobs: vj,
+      trustLevel: row['report_frozen'] ? 'new' : vj >= 10 ? 'trusted' : vj >= 1 ? 'building' : 'new',
+      radioConfirmed: !!r,
+      radioLevel: r ? r.level : null,
+      // No lat, lng, phone, score or radio ids
+    };
+  });
 
   const memberCount = channelMemberCount(myGeohash);
   res.json({

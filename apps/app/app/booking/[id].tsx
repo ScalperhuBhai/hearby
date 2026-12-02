@@ -6,7 +6,10 @@ import { ChatView } from '../../src/components/Chat';
 import { tilt, useReducedMotion } from '../../src/components/motion';
 import { api } from '../../src/lib/api';
 import { API_URL, HELPLINE } from '../../src/lib/config';
-import { presenceCode, rupees, trustLabel } from '../../src/lib/format';
+import { rupees, trustLabel } from '../../src/lib/format';
+import { hearSupported, listenForChirp, playChirp } from '../../src/lib/hear/webAudio';
+import { publishPrint, radioConsent, radioPrintSupported } from '../../src/lib/radioprint';
+import { sharedRadio } from '../../src/lib/radioprint/shared';
 import type { BookingDetail } from '../../src/lib/types';
 import { useSession } from '../../src/state/session';
 import { colors, radius } from '../../src/theme';
@@ -31,6 +34,8 @@ export default function BookingScreen() {
   const [sosAlert, setSosAlert] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState('');
+  const [secret, setSecret] = useState<string | null>(null);
+  const [hearing, setHearing] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!session || !id) return;
@@ -51,6 +56,11 @@ export default function BookingScreen() {
     }
   }), [rt, load]);
 
+  useEffect(() => {
+    if (!session || !b || role === 'worker' || !['accepted', 'on_the_way'].includes(b.state)) return;
+    api<{ code: string }>(`/v1/bookings/${b.id}/presence-code`, { token: session.token }).then((d) => setSecret(d.code)).catch(() => {});
+  }, [session, b?.id, b?.state, role]);
+
   if (!b) return <Screen><Label>Booking</Label><Body>{err ?? 'Loading…'}</Body></Screen>;
 
   const isWorker = role === 'worker';
@@ -61,7 +71,6 @@ export default function BookingScreen() {
   const acceptedMs = b.acceptedAt ? new Date(b.acceptedAt).getTime() : now;
   const remaining = Math.max(0, etaMin * 60 - Math.floor((now - acceptedMs) / 1000));
   const etaBig = reached >= 2 ? '00' : String(Math.ceil(remaining / 60)).padStart(2, '0');
-  const secret = presenceCode(b.id);
 
   const act = async (fn: () => Promise<unknown>) => {
     setBusy(true); setErr(null);
@@ -70,11 +79,48 @@ export default function BookingScreen() {
   const event = (action: string) => api(`/v1/bookings/${b.id}/events`, { method: 'POST', token: session!.token, body: { action } });
 
   const confirmArrival = () => act(async () => {
-    if (code !== secret) throw new Error('That code does not match. Ask the resident to read the 4 digits on their screen.');
-    await api(`/v1/bookings/${b.id}/arrive-proof`, { method: 'POST', token: session!.token, body: { method: 'code', code, strength: 1 } });
+    await api(`/v1/bookings/${b.id}/arrive-proof`, { method: 'POST', token: session!.token, body: { method: 'code', code } });
     await event('arrived');
     setAskCode(false); setCode('');
   });
+
+  /** Android: try RadioPrint first. Resolves true when the server accepted a radio match. */
+  const tryRadio = async (): Promise<boolean> => {
+    if (!radioPrintSupported() || !radioConsent()) return false;
+    const radio = sharedRadio();
+    const pub = await publishPrint(session!.token, { radio, call: api }, session!.user.id);
+    if (!pub.ok) return false;
+    try {
+      await api(`/v1/bookings/${b.id}/arrive-proof`, { method: 'POST', token: session!.token, body: { method: 'radio' } });
+      return true;
+    } catch { return false; }
+  };
+
+  const arrivedTap = () => act(async () => {
+    if (await tryRadio()) { await event('arrived'); setInfo('Present-verified by RadioPrint.'); return; }
+    setAskCode(true);
+  });
+
+  // Worker: play the sound handshake (browser only).
+  const playHandshake = () => act(async () => {
+    const hc = await api<{ code: string }>(`/v1/bookings/${b.id}/hear-code`, { token: session!.token });
+    setInfo('Playing the sound handshake. Hold your phone near the resident.');
+    await playChirp(hc.code);
+    setInfo('Sound sent. Waiting for the resident to confirm.');
+  });
+
+  // Resident: listen for it.
+  const listen = () => {
+    setErr(null); setHearing('Listening for your worker…');
+    void listenForChirp(
+      (heard) => {
+        api(`/v1/bookings/${b.id}/arrive-proof`, { method: 'POST', token: session!.token, body: { method: 'sound', code: heard } })
+          .then(() => { setHearing('Heard your worker. Presence confirmed by the sound handshake.'); return load(); })
+          .catch((e: Error) => { setHearing(null); setErr(e.message); });
+      },
+      (m) => { setHearing(null); setErr(m); },
+    );
+  };
 
   const share = () => act(async () => {
     const d = await api<{ shareUrl: string }>(`/v1/bookings/${b.id}/share`, { method: 'POST', token: session!.token });
@@ -138,7 +184,7 @@ export default function BookingScreen() {
             let big = '', sub = '';
             if (st === 'accepted') { big = rupees(b.pricePaise); sub = isWorker ? `You get ${b.workerPayoutPaise != null ? rupees(b.workerPayoutPaise) : '…'} after Hearby's ${b.isOutOfRange ? '15' : '10'}% commission` : 'Upfront price'; }
             if (st === 'on_the_way') { big = `${etaBig} min`; sub = reached >= 2 ? 'Reached your door' : 'ETA'; }
-            if (st === 'arrived') { big = isWorker ? (reached >= 2 ? '✓' : '4 digits') : (reached >= 2 ? '✓' : secret); sub = isWorker ? 'Presence code from the resident' : 'Your presence code. Read it to the worker at your door.'; }
+            if (st === 'arrived') { big = isWorker ? (reached >= 2 ? '✓' : '4 digits') : (reached >= 2 ? '✓' : (secret ?? '····')); sub = isWorker ? 'Sound handshake, or the code from the resident' : 'Your presence code. Read it to the worker at your door.'; }
             if (st === 'done') { big = b.commissionPaise != null ? rupees(b.commissionPaise) : '—'; sub = 'Hearby commission'; }
             if (st === 'rated') { big = b.rating ? `${b.rating}★` : '★'; sub = b.rating ? 'Rated · present-verified' : 'Rate the job'; }
             return (
@@ -158,14 +204,31 @@ export default function BookingScreen() {
 
       {/* The single primary action */}
       {isWorker && !cancelled && b.state === 'accepted' && <PrimaryButton title="On my way" busy={busy} onPress={() => act(() => event('on_the_way'))} />}
-      {isWorker && !cancelled && b.state === 'on_the_way' && !askCode && <PrimaryButton title="I've arrived" busy={busy} onPress={() => setAskCode(true)} />}
-      {isWorker && b.state === 'on_the_way' && askCode && (
-        <Card label="Enter presence code">
-          <Label>Arrived: ask for the 4-digit code</Label>
+      {isWorker && !cancelled && b.state === 'on_the_way' && b.proofMethod && (
+        <PrimaryButton title="Confirm arrival" busy={busy} label={`Confirm arrival. Presence proven by ${b.proofMethod === 'radio' ? 'RadioPrint' : b.proofMethod === 'sound' ? 'the sound handshake' : 'the code'}`} onPress={() => act(() => event('arrived'))} />
+      )}
+      {isWorker && !cancelled && b.state === 'on_the_way' && !b.proofMethod && !askCode && <PrimaryButton title="I've arrived" busy={busy} onPress={arrivedTap} />}
+      {isWorker && b.state === 'on_the_way' && askCode && !b.proofMethod && (
+        <Card label="Prove you are at the door">
+          <Label>Prove you are at the door</Label>
+          {hearSupported().play && (
+            <View style={{ marginVertical: 8 }}>
+              <GhostButton title="Play sound handshake" tone="blue" onPress={playHandshake} disabled={busy} label="Play the sound handshake so the resident's phone can hear you" />
+              <Body color={colors.muted} style={{ fontSize: 12, marginTop: 6 }}>A short high-pitched chirp, about the same room. This is sound, not radio.</Body>
+            </View>
+          )}
+          <Label>Or ask for the 4-digit code</Label>
           <TextInput value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4} placeholder="0000"
             accessibilityLabel="4-digit presence code" style={{ fontSize: 48, fontWeight: '900', letterSpacing: 10, paddingVertical: 8 }} />
-          <Body color={colors.muted} style={{ fontSize: 12, marginBottom: 10 }}>Sound and radio proof of presence arrive in a later release; this code is the fallback.</Body>
           <PrimaryButton title="Confirm arrival" busy={busy} disabled={code.length !== 4} onPress={confirmArrival} />
+        </Card>
+      )}
+      {!isWorker && b.state === 'on_the_way' && !b.proofMethod && hearSupported().listen && (
+        <Card label="Hear handshake">
+          <Label>Hear handshake</Label>
+          <Body color={colors.muted}>When your worker is at the door, listen for their chirp. It proves they are really there.</Body>
+          <View style={{ marginTop: 8 }}><GhostButton title={hearing ? 'Listening…' : 'Listen for my worker'} tone="blue" onPress={listen} disabled={!!hearing} /></View>
+          {hearing && <Body style={{ marginTop: 6, fontWeight: '600' }}>{hearing}</Body>}
         </Card>
       )}
       {isWorker && b.state === 'arrived' && <PrimaryButton title="Mark done" busy={busy} onPress={() => act(() => event('done'))} />}

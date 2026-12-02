@@ -5,6 +5,7 @@ import type { ChannelPerson } from '../lib/types';
 import { bandTile, trustLabel } from '../lib/format';
 import { useReducedMotion } from './motion';
 import { Label, PagerDots } from './ui';
+import { RadioConfirmedBadge } from './RadioConfirmedBadge';
 
 const TRADE_COLOR: Record<string, string> = { plumber: colors.mint, electrician: '#ffd84a', carpenter: '#f2b8a2' };
 
@@ -29,7 +30,7 @@ export function Ribbon({ people }: { people: ChannelPerson[] }) {
             const isWorker = p.role === 'worker' || p.role === 'both';
             return (
               <View key={p.handle} accessible
-                accessibilityLabel={`${p.handle}, ${isWorker ? p.trade ?? 'worker' : 'resident'}, ${p.distanceBand} away${isWorker ? `. ${trustLabel(p.jobs, p.verifiedJobs, p.trustLevel)}` : ''}`}
+                accessibilityLabel={`${p.handle}, ${isWorker ? p.trade ?? 'worker' : 'resident'}, ${p.distanceBand} away${isWorker ? `. ${trustLabel(p.jobs, p.verifiedJobs, p.trustLevel)}` : ''}${p.radioConfirmed ? '. Radio-confirmed' : ''}`}
                 style={[{ width: 150, minHeight: 170, borderRadius: radius.card, padding: 14, justifyContent: 'space-between',
                   backgroundColor: isWorker ? (TRADE_COLOR[p.trade ?? ''] ?? colors.mint) : colors.card,
                   boxShadow: '0 24px 40px -18px rgba(0,0,0,0.3)' } as ViewStyle,
@@ -39,6 +40,7 @@ export function Ribbon({ people }: { people: ChannelPerson[] }) {
                   <Text style={{ fontWeight: '700', fontSize: 14 }} numberOfLines={1}>@{p.handle}</Text>
                   <Text style={{ fontSize: 12, color: colors.ink, opacity: 0.8 }}>{isWorker ? (p.trade ?? 'worker') : 'neighbour'}</Text>
                   {isWorker && <Text style={{ fontSize: 11, marginTop: 4, opacity: 0.85 }}>{trustLabel(p.jobs, p.verifiedJobs, p.trustLevel)}</Text>}
+                  {p.radioConfirmed && <RadioConfirmedBadge level={p.radioLevel} />}
                 </View>
               </View>
             );

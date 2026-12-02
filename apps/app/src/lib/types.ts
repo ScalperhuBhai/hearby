@@ -7,6 +7,8 @@ export interface Session { token: string; user: SessionUser; lat?: number; lng?:
 export interface ChannelPerson {
   handle: string; role: string; trade: Trade | null; distanceBand: DistanceBand;
   jobs: number; verifiedJobs: number; trustLevel: string;
+  /** RadioPrint matched this person's radio sky (Android phones). */
+  radioConfirmed?: boolean; radioLevel?: 'building' | 'street' | null;
 }
 export interface ChannelInfo { geohash7: string; memberCount: number; signalLevel: SignalLevel; people: ChannelPerson[] }
 
@@ -16,7 +18,7 @@ export interface Offer {
 }
 
 export interface BookingDetail {
-  id: string; state: BookingState; pricePaise: number; commissionPaise: number | null;
+  id: string; state: BookingState; proofMethod?: 'radio' | 'sound' | 'code' | null; pricePaise: number; commissionPaise: number | null;
   workerPayoutPaise: number | null; isOutOfRange: boolean; rating: number | null;
   trade: Trade; description: string; workerHandle: string; residentHandle: string;
   workerTrade: Trade; workerRating: number | null; workerTrustLevel: string; workerVerifiedJobs: number; workerJobs: number;
