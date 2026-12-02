@@ -8,11 +8,13 @@ Tasks are numbered and small. Each references the requirements and design sectio
 
 ### T-01 — Monorepo skeleton
 Create the workspace root `package.json` (npm workspaces: `apps/*`, `packages/*`), root `tsconfig.base.json` (strict, ESNext, NodeNext), and `.gitignore` (node_modules, dist, build, .expo, .env, .env.* — NOT .kiro). Use npm/npx throughout; never pnpm.  
-**References:** structure.md § Directory layout
+**References:** structure.md § Directory layout  
+**Status:** [x] Done — root package.json (workspaces), tsconfig.base.json (strict/ESNext/NodeNext), .gitignore verified
 
 ### T-02 — `packages/shared` scaffold
 Create `packages/shared/package.json`, `tsconfig.json`, `src/index.ts` (barrel export), and `tests/` folder. No logic yet.  
-**References:** structure.md § Directory layout
+**References:** structure.md § Directory layout  
+**Status:** [x] Done — package.json (vitest + fast-check), tsconfig.json (strict, DOM lib), src/ and tests/ created
 
 ### T-03 — `apps/server` scaffold
 Create `apps/server/package.json` (Node 22, TypeScript, Express, zod, pg, pino, helmet, jsonwebtoken, ws, dotenv, ioredis), `tsconfig.json`, `src/index.ts` stub (Express app + `/health` → 200), and `tests/` folder.  
@@ -28,34 +30,51 @@ Create `apps/app/package.json` (Expo SDK 51+, React Native, expo-location), `app
 
 ### T-05 — Paise branded type + commission functions
 Implement `Paise` branded type, `calcCommission(price, isOutOfRange)`, and `calcPayout(price, isOutOfRange)` in `packages/shared/src/commission.ts`.  
-**References:** requirements.md AC-10, AC-11; design.md § Commission pure functions; tech.md § Commission rules
+**References:** requirements.md AC-10, AC-11; design.md § Commission pure functions; tech.md § Commission rules  
+**Status:** [x] Done — implemented in money.ts (also includes Trade type, PriceBand, PRICE_BANDS, OUT_OF_RANGE_FEE_PAISE)
 
 ### T-06 — Commission property-based tests
 Write fast-check property tests in `packages/shared/tests/commission.test.ts` covering all 5 properties in design.md § Correctness properties. Must pass with `vitest run`.  
 **References:** requirements.md AC-10, AC-11; design.md § Correctness properties; tech.md § Commission rules  
-**Depends on:** T-05
+**Depends on:** T-05  
+**Status:** [x] Done — 5 property tests + unit tests in money.test.ts; all pass
 
 ### T-07 — Booking state machine
 Implement `BookingState` type, `canWorkerTransition`, and `canCancel` in `packages/shared/src/states.ts`.  
-**References:** requirements.md US-09–US-13, AC-06–AC-09; design.md § Booking state machine
+**References:** requirements.md US-09–US-13, AC-06–AC-09; design.md § Booking state machine  
+**Status:** [x] Done — implemented in booking.ts with full transition() function, offer wave constants, isTerminal, offerWave
 
 ### T-08 — State machine property-based tests
 Write fast-check property tests in `packages/shared/tests/states.test.ts` covering all 4 properties in design.md § Correctness properties.  
 **References:** design.md § Correctness properties  
-**Depends on:** T-07
+**Depends on:** T-07  
+**Status:** [x] Done — 6 property tests + unit tests in booking.test.ts; all 38 booking tests pass
 
 ### T-09 — Geohash helpers
 Implement `encode`, `neighbours`, `decode`, and `distanceM` in `packages/shared/src/geohash.ts`. Use the standard base-32 geohash algorithm; no external geohash library.  
-**References:** design.md § Geohash helpers; tech.md § "Nearby" mechanics
+**References:** design.md § Geohash helpers; tech.md § "Nearby" mechanics  
+**Status:** [x] Done — implemented in geo.ts; also includes toDistanceBand, roundToCell, coveringCells, decodeBBox, geohashForLocation
 
 ### T-10 — Geohash property-based tests
 Write fast-check property tests in `packages/shared/tests/geohash.test.ts` covering all 4 properties in design.md § Correctness properties.  
 **References:** design.md § Correctness properties  
-**Depends on:** T-09
+**Depends on:** T-09  
+**Status:** [x] Done — 6 property tests + unit tests in geo.test.ts; all 36 geo tests pass
 
 ### T-11 — Shared types
 Define all domain types in `packages/shared/src/types.ts`: `User`, `Worker`, `Job`, `Booking`, `Offer`, `ChannelMessage`, `BookingMessage`, `DemandCell`, `DistanceBand`, `SignalLevel`, `Trade`, `WsMessageType` (all SCREAMING_SNAKE_CASE values).  
-**References:** design.md § Data model, § /rt WebSocket messages
+**References:** design.md § Data model, § /rt WebSocket messages  
+**Status:** [x] Done — all types in types.ts; WsMessageType const object with all SCREAMING_SNAKE_CASE values; ApiResponse envelope; signalLevel helper
+
+### T-11b — Demand map pure logic + tests
+Implement demand map aggregation with privacy floor in `packages/shared/src/demand.ts`. Property-based tests in `tests/demand.test.ts`.  
+**References:** requirements.md US-17–US-19, AC-12; design.md § Table: demand_cell  
+**Status:** [x] Done — aggregateJobs, filterAbovePrivacyFloor, queryDemandMap, heatLevel; DEMAND_PRIVACY_FLOOR=3; 15 unit + 5 property tests all pass
+
+### T-11c — Rotating BLE IDs + tests
+Implement BLE ID derivation (HMAC-SHA256 / sync FNV-1a variant) and rotation guard in `packages/shared/src/ids.ts`. Property-based tests in `tests/ids.test.ts`.  
+**References:** requirements.md US-24, AC-18; design.md § Security notes; tech.md § "Nearby" mechanics  
+**Status:** [x] Done — deriveBleId (async HMAC), deriveBleIdSync (sync FNV), canRotate, currentEpoch; 11 unit + 6 property tests all pass
 
 ---
 
