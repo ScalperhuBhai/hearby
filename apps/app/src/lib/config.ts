@@ -1,7 +1,16 @@
-export const API_URL: string = (process.env['EXPO_PUBLIC_API_URL'] ?? 'http://127.0.0.1:47101').replace(/\/+$/, '');
+/**
+ * API base URL. An empty EXPO_PUBLIC_API_URL means "same origin" (the single-origin demo build,
+ * where the server also serves this app at /app/). Unset falls back to the local dev server.
+ */
+export const API_URL: string = (process.env['EXPO_PUBLIC_API_URL'] ?? 'http://127.0.0.1:47100').replace(/\/+$/, '');
 
 export function wsUrl(token: string): string {
-  return `${API_URL.replace(/^http/, 'ws')}/rt?token=${encodeURIComponent(token)}`;
+  let base = API_URL;
+  if (!base) {
+    const loc = (globalThis as { location?: { origin: string } }).location;
+    base = loc ? loc.origin : 'http://127.0.0.1:47100';
+  }
+  return `${base.replace(/^http/, 'ws')}/rt?token=${encodeURIComponent(token)}`;
 }
 
 /** Demo neighbourhood centre — a generic point, not anyone's address. */

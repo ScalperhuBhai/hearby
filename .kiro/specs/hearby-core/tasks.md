@@ -327,3 +327,19 @@ vitest tests for format helpers and key components (ribbon trust line, signal me
 ### T-60 — Landing page
 `apps/landing`: static `index.html` + `landing.css` + `landing.js`, no framework, no image files. Sticky header, hero with CSS 3D tile cylinder, CB-radio story, 4 steps, residents/workers, privacy, demand map, proposed business model, Built with Kiro, FAQ, footer. Reduced-motion flattens all transforms; a pause button stops motion. Checked at 360 and 1440 px layouts via CSS breakpoints; served on 127.0.0.1:47102 (200s, anchors resolve).  
 **Status:** [x] Done
+
+---
+
+## 14. P6 integration
+
+### T-70 — Single-origin serving and root scripts
+`apps/server` serves `apps/landing` at `/`, the Expo web export at `/app/` (SPA fallback), API at `/v1`, WebSocket at `/rt`. Root scripts `npm run build` (shared, server, web export, copy landing → `apps/server/public`), `npm start` (PORT, default 47100), `npm run demo` (seed + start). `PGLITE_DIR` selects the PGlite directory.  
+**Status:** [x] Done
+
+### T-71 — End-to-end smoke test
+`scripts/smoke.mjs` (`npm run smoke`): fresh PGlite, server on 127.0.0.1:47103, resident + worker over HTTP and `/rt`: tune in, channel chat, call channel, offer over `/rt`, accept (and 409 on second), booking chat, states with proof, rate, commission 10%, earnings, demand floor, out-of-range 15% booking, access checks. PASS/FAIL per step, non-zero exit on failure.  
+**Status:** [x] Done
+
+### T-72 — Fresh-clone README check and deploy docs
+README setup verified from a fresh clone (install, build, demo, smoke). `deploy/` has a pm2 ecosystem file, an nginx site with WebSocket upgrade for `/rt`, and DEPLOY.md for EC2 behind an ALB (not deployed).  
+**Status:** [x] Done

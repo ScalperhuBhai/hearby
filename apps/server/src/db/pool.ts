@@ -30,9 +30,9 @@ export async function getPool(): Promise<DbPool> {
     const pgPool = new Pool({ connectionString: process.env['DATABASE_URL'] });
     _pool = pgPool as unknown as DbPool;
   } else {
-    logger.info('DATABASE_URL not set — using PGlite in ./.data');
+    logger.info('DATABASE_URL not set — using PGlite (PGLITE_DIR or ./.data)');
     const { PGlite } = await import('@electric-sql/pglite');
-    const pglite = new PGlite('./.data');
+    const pglite = new PGlite(process.env['PGLITE_DIR'] ?? './.data');
     await pglite.waitReady;
     // Wrap PGlite in a pg-compatible interface
     _pool = {

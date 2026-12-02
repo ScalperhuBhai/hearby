@@ -9,13 +9,28 @@
     "backgroundColor": "#ebebe9",
     "plugins": [
       "expo-router",
-      ["expo-location", { "locationWhenInUsePermission": "Hearby uses your location to find your local channel. Others only ever see a distance band." }]
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Hearby uses your location to find your local channel. Others only ever see a distance band."
+        }
+      ]
     ],
-    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
     "android": {
       "package": "app.hearby.channel",
-      "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"]
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
     },
-    "experiments": { "typedRoutes": false }
+    "experiments": {
+      "typedRoutes": false,
+      "baseUrl": "/app"
+    }
   }
 }

@@ -2,7 +2,7 @@
  * apps/server/src/index.ts — Hearby API server entry point.
  *
  * Stack: Node 22 + TypeScript + Express + zod + pg/PGlite + pino + helmet + JWT + ws
- * Binds to 127.0.0.1 in development (port 47101 by default).
+ * Binds to 127.0.0.1 in development (port 47100 by default).
  *
  * Design: tech.md § Stack
  */
@@ -11,6 +11,9 @@ import 'dotenv/config';
 import express from 'express';
 import helmet from 'helmet';
 import { createServer } from 'node:http';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import rateLimit from 'express-rate-limit';
 import { logger } from './logger.js';
@@ -27,7 +30,7 @@ import { reportsRouter } from './routes/reports.js';
 import { demoRouter } from './routes/demo.js';
 import { startExpiryJob } from './jobs/expiry.js';
 
-const PORT = Number(process.env['PORT'] ?? 47101);
+const PORT = Number(process.env['PORT'] ?? 47100);
 const HOST = process.env['HOST'] ?? '127.0.0.1';
 
 export async function createApp() {
@@ -85,6 +88,20 @@ export async function createApp() {
   app.use('/v1/earnings', earningsRouter);
   app.use('/v1/reports', reportsRouter);
   app.use('/v1/demo', demoRouter);
+
+  // Static front ends: landing at /, Expo web export at /app/ (single origin for the demo).
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const publicDir = process.env['PUBLIC_DIR'] ?? path.resolve(here, '../public');
+  const landingDir = path.join(publicDir, 'landing');
+  const webDir = path.join(publicDir, 'app');
+  if (fs.existsSync(webDir)) {
+    app.use('/app', express.static(webDir, { index: 'index.html' }));
+    // SPA fallback for client-side routes under /app/
+    app.get('/app/*', (_req, res) => res.sendFile(path.join(webDir, 'index.html')));
+  }
+  if (fs.existsSync(landingDir)) {
+    app.use(express.static(landingDir, { index: 'index.html' }));
+  }
 
   // 404 handler
   app.use((_req, res) => {

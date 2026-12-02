@@ -33,3 +33,6 @@ npm-debug.log*
 
 # Test coverage
 coverage/
+
+# Assembled single-origin bundle (landing + web export)
+apps/server/public/

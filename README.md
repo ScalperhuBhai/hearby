@@ -56,32 +56,34 @@ This project was created from scratch after 30 October 2026, 9:00 am PT, for the
 
 ## Setup
 
-**Prerequisites:** Node 22, npm 10+, Postgres 16, Redis 7.
+**Prerequisites:** Node 22 and npm 10+. Nothing else: with no `DATABASE_URL` / `REDIS_URL` set, the server uses in-process Postgres (PGlite) and in-memory realtime.
 
 ```bash
 # 1. Clone
-git clone https://github.com/<owner>/hearby.git
+git clone https://github.com/ScalperhuBhai/hearby.git
 cd hearby
 
 # 2. Install dependencies
 npm install
 
-# 3. Configure environment
-cp apps/server/.env.example apps/server/.env
-# Edit apps/server/.env — set DATABASE_URL, REDIS_URL, JWT_SECRET (min 32 chars)
+# 3. Build (shared package, server, web export of the app, landing page)
+npm run build
 
-# 4. Run database migrations
-npm run migrate --workspace=apps/server
-
-# 5. Start the API server (development)
-npm run dev --workspace=apps/server
-
-# 6. Start the Expo app (web, in a second terminal)
-npm run build --workspace=packages/shared
-EXPO_PUBLIC_API_URL=http://127.0.0.1:47101 npm run web --workspace=apps/app
+# 4. Seed the demo neighbourhood and start everything on one origin
+npm run demo
 ```
 
-The web app opens at `http://localhost:47110`. The API runs at `http://127.0.0.1:47101` (PGlite and in-memory pub/sub are used when `DATABASE_URL` / `REDIS_URL` are unset). Press **Demo neighbourhood** on the first screen to play both sides. Static web build: `npm run build:web --workspace=apps/app` (output in `apps/app/dist`).
+Then open **http://127.0.0.1:47100/** (landing page) and press **Open the app**, or go straight to **http://127.0.0.1:47100/app/** and press **Demo neighbourhood** to play both sides (open a second tab with `?as=worker`, or use the role switch in the header). One server serves the landing page at `/`, the web app at `/app/`, the API at `/v1` and the WebSocket at `/rt`.
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Builds shared + server, exports the Expo web app, copies the landing page into `apps/server/public` |
+| `npm start` | Production-style start. `PORT` env, default 47100, binds `127.0.0.1` (`HOST` to change). |
+| `npm run demo` | `npm run seed` then `npm start` (not production mode, so demo reset and keep-alive are on) |
+| `npm run smoke` | End-to-end check: starts a throwaway server on port 47103 and plays the whole booking story over HTTP + WebSocket |
+| `npm test` | All unit, property-based and integration tests |
+
+Optional configuration (see `apps/server/.env.example`): `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `PGLITE_DIR`, `CORS_ORIGIN`. Deployment notes for an AWS EC2 box are in [deploy/DEPLOY.md](./deploy/DEPLOY.md).
 
 **Run all tests:**
 ```bash
