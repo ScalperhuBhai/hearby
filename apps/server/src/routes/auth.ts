@@ -13,7 +13,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import { getPool } from '../db/pool.js';
-import { signToken } from '../middleware/auth.js';
+import { signToken, requireAuth } from '../middleware/auth.js';
 import { logger } from '../logger.js';
 
 export const authRouter = Router();
@@ -131,4 +131,16 @@ authRouter.post('/dev-login', async (req, res) => {
   const trade = (u['trade'] as string | null) ?? null;
   logger.info({ handle }, 'dev-login');
   res.json({ ok: true, data: { token: signToken({ id, handle, role, trade }), user: { id, handle, role, trade } } });
+});
+
+/** PATCH /v1/auth/settings — resident toggles "only trusted workers". */
+authRouter.patch('/settings', requireAuth, async (req, res) => {
+  const parsed = z.object({ onlyTrusted: z.boolean() }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(422).json({ ok: false, error: { code: 'VALIDATION', message: parsed.error.message } });
+    return;
+  }
+  const pool = await getPool();
+  await pool.query('UPDATE "user" SET only_trusted = $1 WHERE id = $2', [parsed.data.onlyTrusted, req.user!.id]);
+  res.json({ ok: true, data: { onlyTrusted: parsed.data.onlyTrusted } });
 });

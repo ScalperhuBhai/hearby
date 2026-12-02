@@ -104,6 +104,7 @@ jobsRouter.post('/:id/out-of-range', requireAuth, async (req, res) => {
   const schema = z.object({
     trade: z.enum(['plumber', 'electrician', 'carpenter']),
     description: z.string().min(1).max(120),
+    workerId: z.string().uuid().optional(), // a past worker to book directly
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -137,7 +138,33 @@ jobsRouter.post('/:id/out-of-range', requireAuth, async (req, res) => {
      band.minPaise, band.maxPaise, expiresAt.toISOString()],
   );
 
-  await dispatchOffers(pool, jobId, geohash7, lat, lng, trade, 1);
+  if (parsed.data.workerId) {
+    // Direct booking of a past worker (finished job with this resident, same trade)
+    const { rows: past } = await pool.query(
+      `SELECT 1 FROM booking b JOIN "user" w ON w.id = b.worker_id
+       WHERE b.resident_id = $1 AND b.worker_id = $2 AND b.state IN ('done','rated')
+         AND w.trade = $3 AND w.report_frozen = FALSE LIMIT 1`,
+      [user.id, parsed.data.workerId, trade],
+    );
+    if (!past.length) {
+      await pool.query('DELETE FROM job WHERE id = $1', [jobId]);
+      res.status(404).json({ ok: false, error: { code: 'NOT_PAST_WORKER', message: 'No finished job with that worker' } });
+      return;
+    }
+    const offerId = uuidv4();
+    await pool.query(
+      `INSERT INTO offer (id, job_id, worker_id, distance_m, wave) VALUES ($1, $2, $3, 9999, 2)`,
+      [offerId, jobId, parsed.data.workerId],
+    );
+    await pool.query(`UPDATE job SET state = 'offered' WHERE id = $1`, [jobId]);
+    await (await getPubSub()).publish(`user:${parsed.data.workerId}`, JSON.stringify({
+      type: 'JOB_OFFERED', offerId, jobId, trade, description,
+      distanceBand: toDistanceBand(9999),
+      priceMinPaise: band.minPaise, priceMaxPaise: band.maxPaise, expiresAt: expiresAt.toISOString(),
+    }));
+  } else {
+    await dispatchOffers(pool, jobId, geohash7, lat, lng, trade, 1);
+  }
 
   res.status(201).json({
     ok: true,
@@ -328,6 +355,9 @@ export async function dispatchOffers(
      WHERE u.role IN ('worker','both')
        AND u.trade = $1
        AND u.report_frozen = FALSE
+       AND (u.verified_jobs >= 10 OR NOT EXISTS (
+         SELECT 1 FROM job jb JOIN "user" r ON r.id = jb.resident_id
+         WHERE jb.id = $2 AND r.only_trusted = TRUE))
        AND p.geohash7 = ANY(ARRAY[${placeholders}]::text[])
        AND p.last_seen > now() - INTERVAL '5 minutes'
        AND NOT EXISTS (

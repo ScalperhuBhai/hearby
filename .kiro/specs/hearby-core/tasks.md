@@ -19,7 +19,7 @@ Create `packages/shared/package.json`, `tsconfig.json`, `src/index.ts` (barrel e
 ### T-03 — `apps/server` scaffold
 Create `apps/server/package.json` (Node 22, TypeScript, Express, zod, pg, pino, helmet, jsonwebtoken, ws, dotenv, ioredis), `tsconfig.json`, `src/index.ts` stub (Express app + `/health` → 200), and `tests/` folder.  
 **References:** structure.md § Directory layout, tech.md § Stack  
-**Status:** [x] Done — full server implemented: migrations, auth, presence, jobs, offers, bookings, demand, earnings, reports, demo reset, /rt gateway, seed, expiry job; all 35 tests pass
+**Status:** [x] Done — full server implemented (+ only-trusted setting, past-worker out-of-range booking): migrations, auth, presence, jobs, offers, bookings, demand, earnings, reports, demo reset, /rt gateway, seed, expiry job; all 35 tests pass
 
 ### T-04 — `apps/app` scaffold
 Create `apps/app/package.json` (Expo SDK 51+, React Native, expo-location), `app.json`, and `src/` folder with stub `App.tsx`.  
