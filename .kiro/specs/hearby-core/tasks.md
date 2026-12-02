@@ -18,7 +18,8 @@ Create `packages/shared/package.json`, `tsconfig.json`, `src/index.ts` (barrel e
 
 ### T-03 — `apps/server` scaffold
 Create `apps/server/package.json` (Node 22, TypeScript, Express, zod, pg, pino, helmet, jsonwebtoken, ws, dotenv, ioredis), `tsconfig.json`, `src/index.ts` stub (Express app + `/health` → 200), and `tests/` folder.  
-**References:** structure.md § Directory layout, tech.md § Stack
+**References:** structure.md § Directory layout, tech.md § Stack  
+**Status:** [x] Done — full server implemented: migrations, auth, presence, jobs, offers, bookings, demand, earnings, reports, demo reset, /rt gateway, seed, expiry job; all 35 tests pass
 
 ### T-04 — `apps/app` scaffold
 Create `apps/app/package.json` (Expo SDK 51+, React Native, expo-location), `app.json`, and `src/` folder with stub `App.tsx`.  
@@ -84,19 +85,23 @@ Implement BLE ID derivation (HMAC-SHA256 / sync FNV-1a variant) and rotation gua
 Write numbered SQL migrations in `apps/server/src/migrations/`:  
 `001_users.sql`, `002_user_location.sql`, `003_jobs.sql`, `004_offers.sql`, `005_bookings.sql`, `006_demand_cell.sql`, `007_channel_messages.sql`, `008_booking_messages.sql`.  
 Include all indexes from design.md § Data model.  
-**References:** design.md § Data model
+**References:** design.md § Data model  
+**Status:** [x] Done — 10 migrations (001–010 including presence_proofs, booking_events, reports, demand_cell_trigger)
 
 ### T-13 — Migrations runner
 Implement `apps/server/src/db/migrate.ts`: reads `.sql` files in order, runs each in a transaction, records applied migrations in a `_migration` table, skips already-applied ones. Called at server start.  
-**References:** structure.md § Code conventions
+**References:** structure.md § Code conventions  
+**Status:** [x] Done — PGlite-compatible (statement-by-statement, dollar-quote aware splitter)
 
 ### T-14 — pg pool + PGlite test helper
 Set up `apps/server/src/db/pool.ts` (pg Pool from `DATABASE_URL`). Create `apps/server/tests/helpers/pglite.ts` that spins up a PGlite instance, runs migrations, and exposes a pg-compatible client for integration tests.  
-**References:** structure.md § Testing conventions; tech.md § Testing
+**References:** structure.md § Testing conventions; tech.md § Testing  
+**Status:** [x] Done — pool.ts auto-detects DATABASE_URL; pglite.ts test helper; testApp.ts helper
 
 ### T-15 — demand_cell trigger
 Write migration `009_demand_cell_trigger.sql`: a Postgres trigger on `job` that increments `demand_cell.job_count` when `job.state` changes to `done`.  
-**References:** design.md § Table: demand_cell; requirements.md AC-12
+**References:** design.md § Table: demand_cell; requirements.md AC-12  
+**Status:** [x] Done — trigger + application-level fallback in bookings.ts; upserted in seed.ts
 
 ---
 
@@ -104,11 +109,13 @@ Write migration `009_demand_cell_trigger.sql`: a Postgres trigger on `job` that 
 
 ### T-16 — Register and login routes
 Implement `POST /api/v1/auth/register` and `POST /api/v1/auth/login` with Zod validation, bcrypt password hashing, and JWT HS256 issuance. Phone stored as SHA-256 hash only. Return `{ ok, data: { token, user } }`.  
-**References:** design.md § API routes; requirements.md US-22 (no phone number in responses)
+**References:** design.md § API routes; requirements.md US-22 (no phone number in responses)  
+**Status:** [x] Done — register, login, dev-login (dev/test only) in routes/auth.ts
 
 ### T-17 — JWT middleware
 Implement `apps/server/src/middleware/auth.ts`: verifies JWT, attaches `req.user = { id, role, trade }` to the request. Returns 401 on missing/invalid token.  
-**References:** design.md § Security notes
+**References:** design.md § Security notes  
+**Status:** [x] Done — requireAuth middleware + signToken helper
 
 ---
 
@@ -116,19 +123,23 @@ Implement `apps/server/src/middleware/auth.ts`: verifies JWT, attaches `req.user
 
 ### T-18 — `/rt` WebSocket gateway — connection and auth
 Set up `ws` server on `/rt` in `apps/server/src/ws/gateway.ts`. On connect, verify JWT (from `Authorization` header or `?token=` query param), load user location, register presence in Redis (`SET presence:{userId} {geohash7} EX 30`), and send initial `PRESENCE_UPDATED`.  
-**References:** design.md § /rt WebSocket messages, § Redis usage; requirements.md AC-01
+**References:** design.md § /rt WebSocket messages, § Redis usage; requirements.md AC-01  
+**Status:** [x] Done — gateway.ts with JWT auth, presence lookup, fan-out
 
 ### T-19 — Presence join/leave fan-out
 On connect: publish `PRESENCE_JOINED` to Redis channel `channel:{geohash7}`; fan out to all WebSocket connections on the same geohash. On disconnect: publish `PRESENCE_LEFT`, update member count, fan out `PRESENCE_UPDATED`.  
-**References:** requirements.md AC-01, AC-02; design.md § /rt WebSocket messages
+**References:** requirements.md AC-01, AC-02; design.md § /rt WebSocket messages  
+**Status:** [x] Done — in-memory connections.ts + pub/sub fan-out; Redis adapter when REDIS_URL set
 
 ### T-20 — Presence keepalive and signal level
 Handle `PING` from client: refresh `presence:{userId}` TTL. Compute signal level from member count (0 → none, 1–2 → low, 3–5 → medium, 6+ → strong) and include in `PRESENCE_UPDATED`.  
-**References:** requirements.md AC-02; design.md § /rt WebSocket messages
+**References:** requirements.md AC-02; design.md § /rt WebSocket messages  
+**Status:** [x] Done — PING handler + signalLevel from @hearby/shared
 
 ### T-21 — `GET /api/v1/channels/me`
 Return current channel member count and signal level. Reads from Redis presence keys.  
-**References:** design.md § API routes; requirements.md AC-01
+**References:** design.md § API routes; requirements.md AC-01  
+**Status:** [x] Done — GET /v1/channel in presence.ts
 
 ---
 
@@ -136,19 +147,23 @@ Return current channel member count and signal level. Reads from Redis presence 
 
 ### T-22 — `POST /api/v1/jobs`
 Validate request with Zod (trade, description 1–120 chars, schedule). Insert `job` row in state `posted`, set `expires_at = now() + 10 min`. Return job id, price band, state.  
-**References:** requirements.md AC-03; design.md § API routes, § Table: job
+**References:** requirements.md AC-03; design.md § API routes, § Table: job  
+**Status:** [x] Done
 
 ### T-23 — Nearest-first offer fan-out
 After job insert: query `user_location` for workers with matching trade in the job's geohash-7 cell and 8 neighbours, filter to ≤ 50 m by Haversine distance, insert `offer` rows, publish `JOB_OFFERED` to each worker over `/rt`. Set job state `offered`.  
-**References:** requirements.md AC-04; design.md § /rt WebSocket messages, § Table: offer; tech.md § "Nearby" mechanics
+**References:** requirements.md AC-04; design.md § /rt WebSocket messages, § Table: offer; tech.md § "Nearby" mechanics  
+**Status:** [x] Done — dispatchOffers() in jobs.ts
 
 ### T-24 — Offer expiry + second wave
 Use a setInterval (or Redis keyspace notification) to check expired jobs every 30 seconds. If a job is `offered` and `expires_at` is past 2 min, send second-wave `JOB_OFFERED` to workers 50–150 m away. If `expires_at` is past 10 min with no accept, set state `expired`, send `BOOKING_EXPIRED` over `/rt` to resident.  
-**References:** requirements.md AC-04, AC-09; design.md § Table: job
+**References:** requirements.md AC-04, AC-09; design.md § Table: job  
+**Status:** [x] Done — jobs/expiry.ts with setInterval
 
 ### T-25 — `POST /api/v1/jobs/:id/accept`
 Inside a serialised DB transaction (`SELECT … FOR UPDATE` on the job row): if state is `offered`, create `booking` row, set job + booking state to `accepted`, record `worker_lat_at_accept`, record `accepted_at`. Return 409 if already accepted. Publish `BOOKING_UPDATED` (state: `accepted`) to resident; include resident's exact address in the worker's copy.  
-**References:** requirements.md AC-05, AC-17; design.md § API routes, § /rt WebSocket messages
+**References:** requirements.md AC-05, AC-17; design.md § API routes, § /rt WebSocket messages  
+**Status:** [x] Done — POST /v1/offers/:id/accept in offersRouter
 
 ---
 
@@ -156,15 +171,18 @@ Inside a serialised DB transaction (`SELECT … FOR UPDATE` on the job row): if 
 
 ### T-26 — `POST /api/v1/bookings/:id/transition`
 Worker advances state: `accepted → on_the_way → arrived → done`. Use `canWorkerTransition` from `packages/shared`. Reject non-owner or invalid transition with 422. Record timestamp for each state. Publish `BOOKING_UPDATED` over `/rt`.  
-**References:** requirements.md AC-06; design.md § API routes, § Booking state machine
+**References:** requirements.md AC-06; design.md § API routes, § Booking state machine  
+**Status:** [x] Done — POST /v1/bookings/:id/events; proof-of-presence required for 'arrived'
 
 ### T-27 — Cancellation
 Either party calls `POST /api/v1/bookings/:id/transition` with `{ action: 'cancel' }`. Use `canCancel` from `packages/shared`. Record `cancelled_at` and `cancelled_by`. Publish `BOOKING_UPDATED` with state `cancelled`.  
-**References:** requirements.md AC-08; design.md § Booking state machine
+**References:** requirements.md AC-08; design.md § Booking state machine  
+**Status:** [x] Done
 
 ### T-28 — `POST /api/v1/bookings/:id/rate`
 Resident submits rating 1–5 (Zod: integer, min 1, max 5). Calculate commission and payout using `calcCommission`/`calcPayout` from `packages/shared`. Store on booking. Update `user.rating_sum` and `user.rating_count`. Set state `rated`. Return commission in response.  
-**References:** requirements.md AC-07, AC-10, AC-11; design.md § API routes
+**References:** requirements.md AC-07, AC-10, AC-11; design.md § API routes  
+**Status:** [x] Done — requires proof of presence
 
 ---
 
@@ -172,11 +190,13 @@ Resident submits rating 1–5 (Zod: integer, min 1, max 5). Calculate commission
 
 ### T-29 — `GET /api/v1/map`
 Accept query params: `lat`, `lng`, `trade`. Encode to geohash-7, fetch the cell and 8 neighbours. Return cells from `demand_cell` where `job_count ≥ 3` and trade matches. Never return exact coordinates or user identifiers.  
-**References:** requirements.md AC-12; design.md § API routes, § Table: demand_cell
+**References:** requirements.md AC-12; design.md § API routes, § Table: demand_cell  
+**Status:** [x] Done — GET /v1/demand
 
 ### T-30 — Out-of-range job posting
 When a resident posts a job from the demand map (request body includes `is_out_of_range: true`), set `job.is_out_of_range = true` and `booking.is_out_of_range = true`. The 15% commission rate is applied automatically via `calcCommission`.  
-**References:** requirements.md AC-13; design.md § Commission pure functions
+**References:** requirements.md AC-13; design.md § Commission pure functions  
+**Status:** [x] Done — POST /v1/jobs with is_out_of_range; POST /v1/jobs/:id/out-of-range
 
 ---
 

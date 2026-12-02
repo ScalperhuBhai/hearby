@@ -12,6 +12,8 @@ build/
 # Environment variables — never commit secrets
 .env
 .env.*
+!.env.example
+!apps/**/.env.example
 
 # OS / editor
 .DS_Store
@@ -22,6 +24,9 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# PGlite dev data
+.data/
 
 # TypeScript incremental
 *.tsbuildinfo
