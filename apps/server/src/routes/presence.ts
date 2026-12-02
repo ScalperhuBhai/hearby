@@ -97,7 +97,9 @@ presenceRouter.get('/channel', requireAuth, async (req, res) => {
 
   const { rows: presRows } = await pool.query(
     `SELECT p.user_id, p.lat, p.lng, p.last_seen,
-            u.handle, u.role, u.trade
+            u.handle, u.role, u.trade, u.verified_jobs, u.report_frozen,
+            (SELECT COUNT(*) FROM booking b WHERE b.worker_id = u.id
+               AND b.state IN ('done','rated')) AS jobs_done
      FROM presence p
      JOIN "user" u ON u.id = p.user_id
      WHERE p.geohash7 = ANY(ARRAY[${placeholders}]::text[])
@@ -116,6 +118,11 @@ presenceRouter.get('/channel', requireAuth, async (req, res) => {
         role: row['role'] as string,
         trade: (row['trade'] as string | null) ?? null,
         distanceBand: toDistanceBand(dist),
+        jobs: Number(row['jobs_done'] ?? 0),
+        verifiedJobs: Number(row['verified_jobs'] ?? 0),
+        trustLevel: row['report_frozen'] ? 'new'
+          : Number(row['verified_jobs'] ?? 0) >= 10 ? 'trusted'
+          : Number(row['verified_jobs'] ?? 0) >= 1 ? 'building' : 'new',
         // No lat, lng, phone
       });
     }

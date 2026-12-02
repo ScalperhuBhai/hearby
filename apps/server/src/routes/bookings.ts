@@ -297,9 +297,12 @@ bookingsRouter.get('/:id', requireAuth, async (req, res) => {
             b.done_at, b.rated_at, b.cancelled_at, b.cancelled_by,
             u_w.handle AS worker_handle, u_w.trade AS worker_trade,
             u_w.rating_sum, u_w.rating_count, u_w.verified_jobs,
+            u_r.handle AS resident_handle,
+            (SELECT COUNT(*) FROM booking bb WHERE bb.worker_id = b.worker_id AND bb.state IN ('done','rated')) AS worker_jobs,
             j.description, j.trade
      FROM booking b
      JOIN "user" u_w ON u_w.id = b.worker_id
+     JOIN "user" u_r ON u_r.id = b.resident_id
      JOIN job j ON j.id = b.job_id
      WHERE b.id = $1 AND (b.worker_id = $2 OR b.resident_id = $2)`,
     [bookingId, user.id],
@@ -322,6 +325,9 @@ bookingsRouter.get('/:id', requireAuth, async (req, res) => {
       trade: r['trade'],
       description: r['description'],
       workerHandle: r['worker_handle'],
+      residentHandle: r['resident_handle'],
+      workerJobs: Number(r['worker_jobs'] ?? 0),
+      workerVerifiedJobs: Number(r['verified_jobs'] ?? 0),
       workerTrade: r['worker_trade'],
       workerRating: r['rating_count'] ? (r['rating_sum'] as number) / (r['rating_count'] as number) : null,
       workerTrustLevel: trustLevel(r['verified_jobs'] as number, false),

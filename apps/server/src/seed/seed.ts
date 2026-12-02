@@ -26,6 +26,9 @@ function offsetCoord(base: number, metres: number): number {
   return base + (metres * 0.000009);
 }
 
+/** Handles of the seeded demo neighbourhood (kept 'online' in dev/demo mode). */
+export const DEMO_HANDLES: readonly string[] = ['ananya_r', 'karthik_s', 'priya_m', 'suresh_b', 'deepa_n', 'vikram_p', 'lakshmi_v', 'mohan_t', 'shalini_k', 'arjun_d', 'revathi_j', 'ganesh_r', 'rajan_plumber', 'sunil_electric', 'babu_carpenter', 'jayesh_plumber', 'madhav_electric', 'ram_carpenter'];
+
 export async function runSeed(pool: DbPool): Promise<void> {
   logger.info('Seeding demo neighbourhood...');
 

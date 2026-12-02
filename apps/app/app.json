@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Hearby",
+    "slug": "hearby",
+    "scheme": "hearby",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#ebebe9",
+    "plugins": [
+      "expo-router",
+      ["expo-location", { "locationWhenInUsePermission": "Hearby uses your location to find your local channel. Others only ever see a distance band." }]
+    ],
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
+    "android": {
+      "package": "app.hearby.channel",
+      "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"]
+    },
+    "experiments": { "typedRoutes": false }
+  }
+}

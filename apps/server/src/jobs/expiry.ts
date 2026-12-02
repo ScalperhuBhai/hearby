@@ -13,6 +13,7 @@ import { dispatchOffers } from '../routes/jobs.js';
 import { sendToUser } from '../ws/connections.js';
 import { getPubSub } from '../ws/pubsub.js';
 import { logger } from '../logger.js';
+import { DEMO_HANDLES } from '../seed/seed.js';
 
 export function startExpiryJob(pool: DbPool): NodeJS.Timeout {
   return setInterval(() => runExpiryCheck(pool), 30_000);
@@ -20,6 +21,15 @@ export function startExpiryJob(pool: DbPool): NodeJS.Timeout {
 
 export async function runExpiryCheck(pool: DbPool): Promise<void> {
   try {
+    // Demo neighbourhood keep-alive: seeded neighbours stay "on the channel" (off in production).
+    if (process.env['NODE_ENV'] !== 'production' && process.env['DEMO_KEEPALIVE'] !== '0') {
+      await pool.query(
+        `UPDATE presence SET last_seen = now()
+         WHERE user_id IN (SELECT id FROM "user" WHERE handle = ANY($1::text[]))`,
+        [DEMO_HANDLES as string[]],
+      );
+    }
+
     // Second wave: offered jobs older than 2 min that haven't sent wave 2
     const { rows: wave2Jobs } = await pool.query(
       `SELECT id, geohash7, lat, lng, trade

@@ -25,20 +25,24 @@ Hearby brings back **the local channel**, rebuilt with today's tech:
 ## Features
 
 ### Built
-_(none yet — implementation begins after Phase 1 scaffold)_
+- **Tune in** — channel dial ("CH 09 · Sector 9"), signal meter, and a curved ribbon of people on the channel (distance band only)
+- **Call the channel** — trade tiles, one-line problem (120 chars), now/later, price-band preview, send with a ripple to 50 m
+- **Nearest-first offers** — worker screen (dark) with a tilted card cascade; first accept wins; ETA after accept
+- **Booking flow** — accepted → on the way → arrived (4-digit presence code) → done → rate; floating cards per step
+- **Commission** — 10% in-range, 15% out-of-range, integer paise, from `packages/shared`
+- **Out of range + demand map** — corridor fade, strip of jobs done nearby (3-job privacy floor), out-of-range booking at 15%
+- **Channel chat and booking chat** — over the `/rt` WebSocket
+- **Trust and safety UI** — "N jobs · M present-verified · trust level", Present-verified tick on ratings, Share live booking, SOS with the 112 helpline, Report, "Only trusted workers" setting
+- **Earnings** — worker payout and Hearby commission, today / all time
+- **Demo neighbourhood** — one-button login as a demo resident and a demo worker (two tabs, or the role switch in the header)
+- **Web app** — Expo web build (`apps/app`); location from the browser with a fallback to the demo location
+
+The app UI is typechecked, exports for web and has component tests; it has been checked against the live API flow but has not had a full manual browser pass yet.
 
 ### Planned
-- **Tune in** — join your local channel; see neighbours and workers on a signal meter
-- **Call the channel** — post a plumbing / electrical / carpentry job in under 30 seconds
-- **Nearest-first offers** — workers within 50 m get the offer first; first accept wins
-- **Booking flow** — posted → offered → accepted → on_the_way → arrived → done → rated
-- **Commission** — 10% in-range, 15% out-of-range, calculated in integer paise, never floats
-- **Demand map** — heat map of past jobs near you; book out-of-range workers; 3-job privacy floor
-- **Channel chat** — real-time text chat with everyone on your channel (over `/rt` WebSocket)
-- **Booking chat** — private chat inside each booking
-- **Privacy** — distance bands only (no exact location), no phone numbers, rotating BLE IDs
-- **Web app** — works in the browser for judges and residents without Android
-- **Android app** — adds real Bluetooth LE discovery for the authentic "radio range" experience
+- **Android app** — real Bluetooth LE discovery (the Android build currently uses GPS only)
+- **Sound and radio proof of presence** — the 4-digit code is the only proof method in the app today, and it is checked in the app, not on the server
+- **Rotating BLE IDs on the device** — server-side derivation exists; the device side is not built
 
 Not in the demo (planned for later): real UPI payments, worker ID verification, iOS, more trades, push notifications, scheduled jobs, disputes.
 
@@ -73,10 +77,11 @@ npm run migrate --workspace=apps/server
 npm run dev --workspace=apps/server
 
 # 6. Start the Expo app (web, in a second terminal)
-npm run start --workspace=apps/app -- --web
+npm run build --workspace=packages/shared
+EXPO_PUBLIC_API_URL=http://127.0.0.1:47101 npm run web --workspace=apps/app
 ```
 
-The web app opens at `http://localhost:8081`. The API runs at `http://localhost:3000`.
+The web app opens at `http://localhost:47110`. The API runs at `http://127.0.0.1:47101` (PGlite and in-memory pub/sub are used when `DATABASE_URL` / `REDIS_URL` are unset). Press **Demo neighbourhood** on the first screen to play both sides. Static web build: `npm run build:web --workspace=apps/app` (output in `apps/app/dist`).
 
 **Run all tests:**
 ```bash

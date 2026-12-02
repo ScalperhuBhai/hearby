@@ -23,7 +23,8 @@ Create `apps/server/package.json` (Node 22, TypeScript, Express, zod, pg, pino, 
 
 ### T-04 — `apps/app` scaffold
 Create `apps/app/package.json` (Expo SDK 51+, React Native, expo-location), `app.json`, and `src/` folder with stub `App.tsx`.  
-**References:** structure.md § Directory layout, tech.md § Stack
+**References:** structure.md § Directory layout, tech.md § Stack  
+**Status:** [x] Done — Expo SDK 58 + expo-router + TypeScript in apps/app; `expo export -p web` builds; vitest component tests
 
 ---
 
@@ -236,27 +237,33 @@ Implement `POST /api/v1/ble/rotate`: generate new HMAC-SHA256 BLE ID, update `us
 
 ### T-37 — Channel screen
 Show channel name (geohash-7 label), member count, signal-meter component (0/low/medium/strong), and scrollable channel chat. Connect to `/rt` on mount; disconnect on unmount.  
-**References:** requirements.md US-01–US-03, US-20; design.md § Architecture
+**References:** requirements.md US-01–US-03, US-20; design.md § Architecture  
+**Status:** [x] Done — Tune screen (`app/tune.tsx`) + channel chat (`app/chat.tsx`): dial, signal meter, ribbon, /rt connection via session provider
 
 ### T-38 — Post job sheet
 Bottom sheet with trade picker (plumber / electrician / carpenter), one-line description input (120-char limit), schedule picker (now / time), price band preview (fetched before submit), and Submit button. Posts to `POST /api/v1/jobs`.  
-**References:** requirements.md US-04, US-05, AC-03
+**References:** requirements.md US-04, US-05, AC-03  
+**Status:** [x] Done — Call screen (`app/call.tsx`): trade tiles, 120-char problem, now/later, price band preview, ripple on send
 
 ### T-39 — Booking screen (resident)
 Live booking status (state label + timestamp), worker handle + distance band, booking chat, and Cancel button (until `on_the_way`). Subscribes to `BOOKING_UPDATED` over `/rt`.  
-**References:** requirements.md US-09, US-12, US-21; design.md § /rt WebSocket messages
+**References:** requirements.md US-09, US-12, US-21; design.md § /rt WebSocket messages  
+**Status:** [x] Done — `app/booking/[id].tsx`: floating step cards, trust card, Share / SOS 112 / Report, booking chat, cancel while accepted
 
 ### T-40 — Booking screen (worker)
 Incoming offer card (`JOB_OFFERED`): trade, description, distance band, price. Accept button. After accept: state advance buttons (On my way → Arrived → Done). Booking chat. Subscribes to `/rt`.  
-**References:** requirements.md US-06–US-10, US-21; design.md § /rt WebSocket messages
+**References:** requirements.md US-06–US-10, US-21; design.md § /rt WebSocket messages  
+**Status:** [x] Done — `app/offers.tsx` (dark cascade, accept + ETA) and worker actions in the booking screen incl. 4-digit presence code on arrival
 
 ### T-41 — Rate screen
 Shown to resident when booking reaches `done`. Star rating input (1–5). Submit posts to `POST /api/v1/bookings/:id/rate`. Shows confirmed commission to worker.  
-**References:** requirements.md US-11, AC-07
+**References:** requirements.md US-11, AC-07  
+**Status:** [x] Done — Rating card in the booking screen (stars, Present-verified tick, commission shown)
 
 ### T-42 — Demand map screen
 Map view (react-native-maps or Expo MapView) showing demand cells as heat tiles. Tapping a cell shows trade + job_count label. "Book out of range" button opens the Post job sheet with `is_out_of_range: true`.  
-**References:** requirements.md US-17–US-19, AC-12, AC-13
+**References:** requirements.md US-17–US-19, AC-12, AC-13  
+**Status:** [x] Done — `app/range.tsx`: corridor fade + strip of nearby-jobs cells (demand map, 3-job floor from server) + out-of-range booking at 15%. Heat tiles instead of a map view
 
 ---
 
@@ -296,3 +303,23 @@ Ensure README covers: what Hearby is, the CB-radio resurrection story, features 
 Fill in all 8 headings in KIRO.md with concrete examples from the actual build. This is the write-up judges score for Technological Implementation.  
 **References:** kiroween-rules.md § §4 KIRO.md write-up  
 **Status:** [x] Done — all 8 headings written with concrete examples (Kiro apps, agents, hooks, spec, steering, MCP, PBT, powers)
+
+---
+
+## 13. P4 app additions
+
+### T-50 — Onboarding, session and demo mode
+Onboarding coverflow (resident / worker), join + log in, "Demo neighbourhood" button (demo resident + demo worker, `?as=worker` second tab, header role switch, reset). Session provider posts presence and opens `/rt`.  
+**Status:** [x] Done
+
+### T-51 — Worker earnings and settings
+`app/earnings.tsx` (payout + commission cards, pager) and `app/settings.tsx` ("Only trusted workers" toggle).  
+**Status:** [x] Done
+
+### T-52 — Server support for the app
+CORS for the web build, `residentHandle`/`workerJobs` on booking detail, trust fields on channel people, demo keep-alive for seeded presence.  
+**Status:** [x] Done
+
+### T-53 — App tests
+vitest tests for format helpers and key components (ribbon trust line, signal meter, primary button).  
+**Status:** [x] Done
