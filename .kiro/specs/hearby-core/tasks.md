@@ -351,3 +351,19 @@ README setup verified from a fresh clone (install, build, demo, smoke). `deploy/
 ### T-80 — RadioPrint, Hear handshake and server-verified proof of presence
 Spec in `.kiro/specs/radioprint/` (design, requirements, tasks). Shared `radioprint.ts` and `chirp.ts`, server routes `/v1/radio/*`, `presence-code`, `hear-code`, verified `arrive-proof`, channel ranking with `radioConfirmed`, Kotlin Expo module (not built), web chirp player/listener, UI badge and explainer.  
 **Status:** [x] Done (Android module: code complete, APK build pending)
+
+---
+
+## 16. P8 Polish
+
+### T-90 — UI polish pass
+Quiet-channel empty state and polite loading text on Tune, 44 px minimum touch targets for pills. Screens re-checked against steering `design.md` (360 px and 1440 px layouts use the same `Screen` max-width column).  
+**Status:** [x] Done (no full manual browser pass yet)
+
+### T-91 — Custom agent, MCP config and KIRO.md
+`.kiro/agents/rules-checker.json`, `.kiro/settings/mcp.json` (filesystem server for `.kiro` and `docs`), KIRO.md rewritten to cover all 8 topics truthfully (Kiro CLI only; later phases by another agent; no powers).  
+**Status:** [x] Done
+
+### T-92 — Final rules check
+`check.sh` run; owner items listed in `~/work/hearby-run/notes/OWNER-TODO.md`.  
+**Status:** [x] Done

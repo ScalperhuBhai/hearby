@@ -99,6 +99,6 @@ const s = StyleSheet.create({
   primary: { backgroundColor: colors.orange, borderRadius: radius.pill, paddingVertical: 18, paddingHorizontal: 28, alignItems: 'center', justifyContent: 'center', minHeight: 56 },
   primaryText: { color: colors.white, fontSize: 17, fontWeight: '800', letterSpacing: 0.2 },
   ghost: { borderWidth: 1.5, borderRadius: radius.pill, paddingVertical: 10, paddingHorizontal: 18, alignItems: 'center', minHeight: 44, justifyContent: 'center' },
-  pill: { borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 14, minHeight: 34, justifyContent: 'center' },
+  pill: { borderRadius: radius.pill, paddingVertical: 10, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center' },
   chip: { borderRadius: radius.pill, paddingVertical: 10, paddingHorizontal: 18, backgroundColor: '#dcdcd9', minHeight: 44, justifyContent: 'center' },
 });

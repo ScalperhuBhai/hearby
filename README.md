@@ -109,14 +109,15 @@ Demo video: _(coming — will be added before submission, under 3:00, public on 
 
 ## How we used Kiro
 
-Kiro (CLI) was the primary development tool throughout this project. See [KIRO.md](./KIRO.md) for the full write-up covering:
+Kiro CLI wrote the specs, steering docs and hooks and the first phases of the build (shared logic, start of the server). When its credits ran out, the remaining phases were built by another coding agent (Claude Code) working from the same Kiro specs and task list. [KIRO.md](./KIRO.md) has the full write-up:
 
-- **Spec-driven development** — every feature started from a requirements.md with EARS acceptance criteria before any code was written
-- **Steering docs** — four always-on steering files kept every task aligned with the product vision, the locked tech stack, the repo structure, and the hackathon rules
-- **Agent hooks** — vitest runs on every `.ts`/`.tsx` save; a rules-and-secrets check runs on session stop; README syncs after each completed task
-- **Property-based testing** — fast-check tests for commission arithmetic, geohash neighbour symmetry, and booking state machine invariants
-- **Custom agents** — a `rules-checker` agent audits the repo against the Kiroween compliance checklist
-- **MCP** — Postgres MCP server for direct DB introspection during development
+- **Spec-driven development** — `hearby-core` (requirements-first, EARS) and `radioprint` (design-first)
+- **Steering docs** — five always-on files: product, tech, structure, design and the Kiroween rules checklist
+- **Agent hooks** — `.kiro/hooks/quality.json`: related tests on save, a rules-and-secrets check on stop, a README honesty sync after tasks
+- **Property-based testing** — fast-check suites for money, booking states, geohash, demand privacy floor, rotating IDs and RadioPrint
+- **Custom agents** — `rules-checker` (read-only audit against the Kiroween checklist)
+- **MCP** — filesystem server scoped to `.kiro` and `docs`
+- **Kiro powers** — none used
 
 ---
 

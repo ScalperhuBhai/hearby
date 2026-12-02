@@ -33,7 +33,13 @@ export default function Tune() {
       <Label>Tune in</Label>
       <ChannelDial ch={lbl.ch} sector={lbl.sector} level={channel?.signalLevel ?? 'none'} count={channel?.memberCount ?? 0} />
       <ErrorNote message={error} />
-      {!ready && <Body color={colors.muted}>Finding your channel…</Body>}
+      {!ready && !error && <Text accessibilityLiveRegion="polite" style={{ fontSize: 15, color: colors.muted }}>Finding your channel…</Text>}
+      {ready && !error && people.length === 0 && (
+        <Card label="Quiet channel">
+          <Label>Quiet channel</Label>
+          <Body>Nobody is on your channel right now. You can still call it, or see jobs done nearby.</Body>
+        </Card>
+      )}
       {people.length > 0 && (
         <CardCylinder items={people.slice(0, 8).map((p, i) => ({
           title: bandTile(p.distanceBand), sub: `@${p.handle}`, color: [colors.mint, colors.card, '#ffd84a', '#f2b8a2'][i % 4]!,

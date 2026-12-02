@@ -1,13 +1,9 @@
 {
   "mcpServers": {
-    "postgres": {
+    "filesystem-docs": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-postgres",
-        "${DATABASE_URL}"
-      ],
-      "description": "Postgres MCP server for direct DB introspection during development. Allows querying the Hearby dev database, inspecting schema, running ad-hoc SQL, and verifying migration state without leaving the editor."
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "./.kiro", "./docs"],
+      "disabled": false
     }
   }
 }
