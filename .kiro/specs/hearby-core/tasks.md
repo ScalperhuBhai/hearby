@@ -323,3 +323,7 @@ CORS for the web build, `residentHandle`/`workerJobs` on booking detail, trust f
 ### T-53 — App tests
 vitest tests for format helpers and key components (ribbon trust line, signal meter, primary button).  
 **Status:** [x] Done
+
+### T-60 — Landing page
+`apps/landing`: static `index.html` + `landing.css` + `landing.js`, no framework, no image files. Sticky header, hero with CSS 3D tile cylinder, CB-radio story, 4 steps, residents/workers, privacy, demand map, proposed business model, Built with Kiro, FAQ, footer. Reduced-motion flattens all transforms; a pause button stops motion. Checked at 360 and 1440 px layouts via CSS breakpoints; served on 127.0.0.1:47102 (200s, anchors resolve).  
+**Status:** [x] Done
