@@ -11,7 +11,7 @@ import { colors, radius } from '../src/theme';
 const TRADES: Trade[] = ['plumber', 'electrician', 'carpenter'];
 
 export default function Onboarding() {
-  const { signUp, signIn, signInDemo } = useSession();
+  const { signUp, signIn, signInDemo, error: sessionError } = useSession();
   const router = useRouter();
   const reduced = useReducedMotion();
   const { width } = useWindowDimensions();
@@ -80,7 +80,7 @@ export default function Onboarding() {
             {TRADES.map((t) => <Chip key={t} title={t} selected={trade === t} onPress={() => setTrade(t)} />)}
           </View>
         )}
-        <ErrorNote message={err} />
+        <ErrorNote message={err ?? sessionError} />
         <View style={{ marginTop: 14 }}>
           <PrimaryButton title={mode === 'join' ? `Join as ${pick}` : 'Log in'} busy={busy} disabled={handle.length < 2 || password.length < 8}
             onPress={() => run(() => mode === 'join' ? signUp(handle.trim(), password, pick, pick === 'worker' ? trade : null) : signIn(handle.trim(), password), dest)} />
@@ -90,7 +90,7 @@ export default function Onboarding() {
       <Card tint="#dcdcd9" label="Demo neighbourhood">
         <Label>Judge mode</Label>
         <Text style={{ fontSize: 22, fontWeight: '800', marginVertical: 6 }}>Demo neighbourhood</Text>
-        <Body color={colors.muted}>Seeded street with neighbours and workers. Logs in a demo resident and a demo worker so you can play both sides: open a second tab with ?as=worker, or use the role switch in the header.</Body>
+        <Body color={colors.muted}>A private street just for you, with 12 neighbours, 6 workers and their job history. Logs in a demo resident and a demo worker so you can play both sides: open a second tab with ?as=worker, or use the role switch in the header.</Body>
         <View style={{ marginTop: 12 }}>
           <GhostButton title={busy ? '…' : `Enter as demo ${pick}`} label={`Demo neighbourhood: enter as demo ${pick}`} disabled={busy} onPress={() => run(() => signInDemo(pick), dest)} />
         </View>

@@ -1,6 +1,22 @@
-# Deploying Hearby to AWS EC2 behind an ALB
+# Deploying Hearby
 
-This is a runbook. Nothing here has been run yet: no AWS calls are made by this repo.
+## Live: https://vixitai.com/hearby/ (Docker behind an existing nginx, sub-path)
+
+The public demo runs the Docker image from this repo, built with `HEARBY_BASE_PATH=/hearby`, bound to
+`127.0.0.1:47100`, behind the site's nginx with [nginx-subpath.conf](./nginx-subpath.conf) (prefix stripped, WebSocket
+upgrade on `/hearby/rt`). Data lives in the `hearby-data` volume. Each visitor's demo neighbourhood is private and
+deleted after 24 hours (`SANDBOX_TTL_HOURS`); at most 30 new demo neighbourhoods per address per hour (`SANDBOX_PER_HOUR`).
+
+```bash
+docker build --build-arg HEARBY_BASE_PATH=/hearby -t hearby:sub .
+docker run -d --name hearby --restart unless-stopped --memory 768m --cpus 1 \
+  -p 127.0.0.1:47100:47100 -v hearby-data:/data hearby:sub
+curl -s http://127.0.0.1:47100/healthz
+```
+
+To update: build the new image, `docker rm -f hearby`, run again with the same volume (migrations run at start).
+
+## Alternative: AWS EC2 behind an ALB (runbook, not used for the live demo)
 
 Shape: **Internet → ALB (HTTPS, 443) → EC2 (nginx :80) → Node (127.0.0.1:47100)**.
 One Node process serves the landing page at `/`, the web app at `/app/`, the API at `/v1` and the WebSocket at `/rt`, so there is one origin and no CORS to configure.

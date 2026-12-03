@@ -167,7 +167,8 @@ presenceRouter.get('/channel', requireAuth, async (req, res) => {
     };
   });
 
-  const memberCount = channelMemberCount(myGeohash);
+  // Everyone listed is on the channel (seen in the last 5 minutes), plus you; live sockets can only add to that.
+  const memberCount = Math.max(channelMemberCount(myGeohash), people.length + 1);
   res.json({
     ok: true,
     data: {

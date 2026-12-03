@@ -1,14 +1,17 @@
 /**
- * API base URL. An empty EXPO_PUBLIC_API_URL means "same origin" (the single-origin demo build,
- * where the server also serves this app at /app/). Unset falls back to the local dev server.
+ * API base URL.
+ * - empty: same origin (the single-origin build: the server also serves this app at /app/)
+ * - a path such as "/hearby": same origin under a sub-path (e.g. https://vixitai.com/hearby/)
+ * - a full URL: a separate API host
+ * Unset falls back to the local dev server.
  */
 export const API_URL: string = (process.env['EXPO_PUBLIC_API_URL'] ?? 'http://127.0.0.1:47100').replace(/\/+$/, '');
 
 export function wsUrl(token: string): string {
   let base = API_URL;
-  if (!base) {
+  if (!/^https?:/.test(base)) {
     const loc = (globalThis as { location?: { origin: string } }).location;
-    base = loc ? loc.origin : 'http://127.0.0.1:47100';
+    base = (loc ? loc.origin : 'http://127.0.0.1:47100') + base;
   }
   return `${base.replace(/^http/, 'ws')}/rt?token=${encodeURIComponent(token)}`;
 }

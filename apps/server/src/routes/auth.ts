@@ -45,7 +45,7 @@ authRouter.post('/register', async (req, res) => {
 
   const pool = await getPool();
   const { rows: existing } = await pool.query(
-    'SELECT id FROM "user" WHERE handle = $1',
+    'SELECT id FROM "user" WHERE handle = $1 AND sandbox IS NULL',
     [handle],
   );
   if (existing.length > 0) {
@@ -75,7 +75,7 @@ authRouter.post('/login', async (req, res) => {
 
   const pool = await getPool();
   const { rows } = await pool.query(
-    'SELECT id, handle, password_hash, role, trade FROM "user" WHERE handle = $1',
+    'SELECT id, handle, password_hash, role, trade FROM "user" WHERE handle = $1 AND sandbox IS NULL',
     [handle],
   );
 
@@ -117,7 +117,7 @@ authRouter.post('/dev-login', async (req, res) => {
   }
   const pool = await getPool();
   const { rows } = await pool.query(
-    'SELECT id, handle, role, trade FROM "user" WHERE handle = $1',
+    'SELECT id, handle, role, trade FROM "user" WHERE handle = $1 AND sandbox IS NULL',
     [parsed.data.handle],
   );
   if (!rows.length) {

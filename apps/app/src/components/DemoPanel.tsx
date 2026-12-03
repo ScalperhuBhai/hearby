@@ -17,10 +17,10 @@ export function DemoPanel({ dark }: { dark?: boolean }) {
   return (
     <Card dark={dark} tint={dark ? undefined : '#dcdcd9'} label="Demo neighbourhood controls">
       <Label color={dark ? '#8fe3c0' : undefined}>Demo neighbourhood</Label>
-      <Body color={dark ? '#fff' : undefined} style={{ marginVertical: 6 }}>You are playing the demo {role}. Open the {other} side in a second tab, or use the role switch above.</Body>
+      <Body color={dark ? '#fff' : undefined} style={{ marginVertical: 6 }}>You are playing the demo {role} in your own private neighbourhood (nobody else sees it). Open the {other} side in a second tab, or use the role switch above.</Body>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {Platform.OS === 'web' && <GhostButton title={`Open ${other} tab`} tone={dark ? 'light' : 'blue'} onPress={openOther} />}
-        <GhostButton title={busy ? 'Resetting…' : 'Reset demo data'} tone={dark ? 'light' : 'ink'} disabled={busy}
+        <GhostButton title={busy ? 'Setting up…' : 'New demo neighbourhood'} tone={dark ? 'light' : 'ink'} disabled={busy}
           onPress={async () => { setBusy(true); setErr(null); try { await resetDemo(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } }} />
       </View>
       <ErrorNote message={err} />

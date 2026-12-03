@@ -4,6 +4,9 @@
 
 Built for the [Kiroween 2026 Hackathon](https://kiroween.devpost.com) — category: **Resurrection**.
 
+**Try it now:** https://vixitai.com/hearby/ → **Open the app** → **Demo neighbourhood**. Free, no sign-up, works on a phone or a laptop.
+Run it yourself in one command: `docker compose up --build`, then open http://localhost:47100/.
+
 ---
 
 ## The CB-radio resurrection story
@@ -36,10 +39,10 @@ Hearby brings back **the local channel**, rebuilt with today's tech:
 - **Trust and safety UI** — "N jobs · M present-verified · trust level", Present-verified tick on ratings, Share live booking, SOS with the 112 helpline, Report, "Only trusted workers" setting
 - **RadioPrint server and UI** — `GET /v1/radio/epoch`, `POST /v1/radio/print` (hashed prints only; raw router or tower ids are rejected), prints expire after 15 minutes, channel lists radio neighbours first with a "Radio-confirmed" badge, plus an explainer card. Tested with PGlite incl. privacy tests. Thresholds are a starting guess, not tuned on real phones
 - **Earnings** — worker payout and Hearby commission, today / all time
-- **Demo neighbourhood** — one-button login as a demo resident and a demo worker (two tabs, or the role switch in the header)
+- **Demo neighbourhood** — one button gives each visitor a **private** street (12 neighbours, 6 workers and their job history) and logs in its demo resident and demo worker, so you can play both sides (two tabs, or the role switch in the header). Visitors never see each other's jobs; a demo street is deleted after 24 hours
 - **Web app** — Expo web build (`apps/app`); location from the browser with a fallback to the demo location
 
-The app UI is typechecked, exports for web and has component tests; it has been checked against the live API flow but has not had a full manual browser pass yet.
+The app UI is typechecked, exports for web and has component tests. The whole booking story (call → offer → accept → on the way → arrival code → done → rating → earnings) is replayed in a real browser, two tabs, against the Docker image and against the live URL before every release.
 
 ### Planned
 - **RadioPrint on Android** — **code complete, APK build pending.** A local Expo module in Kotlin (Wi-Fi scan with the 4-per-2-minutes limit, cell info, Bluetooth LE scan and advertising of a rotating ID), a config plugin for the permissions, hashing in JS before upload, behind a feature flag. The JS side is unit-tested with mocks; the Kotlin has not been compiled or run on a device. Web and iOS keep GPS
@@ -57,6 +60,22 @@ This project was created from scratch after 30 October 2026, 9:00 am PT, for the
 ---
 
 ## Setup
+
+### Option A — Docker (one command, recommended for judges)
+
+**Prerequisites:** Docker with Compose v2.
+
+```bash
+git clone https://github.com/ScalperhuBhai/hearby.git
+cd hearby
+docker compose up --build        # first build takes a few minutes
+```
+
+Open **http://localhost:47100/** → **Open the app** → **Demo neighbourhood**. For the worker side, open a second tab with `?as=worker` (the demo panel has an **Open worker tab** button), or use the role switch in the header.
+
+The container is the same build that runs at https://vixitai.com/hearby/: production mode, a JWT secret generated on first start and kept in the `hearby-data` volume, PGlite in that volume, migrations at start-up, health check on `/healthz`. Port: `HEARBY_PORT=8080 docker compose up --build` to use another one. Stop with `docker compose down` (add `-v` to delete the data).
+
+### Option B — Node
 
 **Prerequisites:** Node 22 and npm 10+. Nothing else: with no `DATABASE_URL` / `REDIS_URL` set, the server uses in-process Postgres (PGlite) and in-memory realtime.
 
@@ -101,7 +120,7 @@ npm test --workspace=packages/shared
 
 ## Demo
 
-Live URL: _(coming — will be added before submission)_
+Live URL: **https://vixitai.com/hearby/** (landing) · **https://vixitai.com/hearby/app/** (app). Free, no account needed, up until at least 29 January 2027.
 
 Demo video: _(coming — will be added before submission, under 3:00, public on YouTube)_
 

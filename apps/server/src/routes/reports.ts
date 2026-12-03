@@ -32,8 +32,10 @@ reportsRouter.post('/', requireAuth, async (req, res) => {
 
   const pool = await getPool();
   const { rows } = await pool.query(
-    'SELECT id FROM "user" WHERE handle = $1',
-    [reportedHandle],
+    // Same neighbourhood only: a demo visitor reports someone in their own sandbox, a real user a real account.
+    `SELECT id FROM "user" WHERE handle = $1
+       AND sandbox IS NOT DISTINCT FROM (SELECT sandbox FROM "user" WHERE id = $2)`,
+    [reportedHandle, user.id],
   );
   if (!rows.length) {
     res.status(404).json({ ok: false, error: { code: 'NOT_FOUND', message: 'User not found' } });

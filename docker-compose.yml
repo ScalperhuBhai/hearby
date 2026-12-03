@@ -1,0 +1,20 @@
+# Judges: `docker compose up --build`, then open http://localhost:47100/ and press "Open the app".
+# Every visitor who presses "Demo neighbourhood" gets a private street (12 neighbours, 6 workers, their history).
+services:
+  hearby:
+    build:
+      context: .
+      args:
+        HEARBY_BASE_PATH: ${HEARBY_BASE_PATH:-}
+    image: hearby:local
+    ports:
+      - "${HEARBY_PORT:-47100}:47100"
+    environment:
+      # Optional: DATABASE_URL (Postgres 16) and REDIS_URL (more than one server process). Unset = PGlite in the volume.
+      DATABASE_URL: ${DATABASE_URL:-}
+      REDIS_URL: ${REDIS_URL:-}
+    volumes:
+      - hearby-data:/data
+    restart: unless-stopped
+volumes:
+  hearby-data:

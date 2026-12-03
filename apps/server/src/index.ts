@@ -40,6 +40,10 @@ export async function createApp() {
 
   const app = express();
 
+  // Behind nginx / Docker: take the client address from X-Forwarded-For only when the hop is a private network,
+  // so per-visitor rate limits work and nobody on the internet can spoof their address.
+  app.set('trust proxy', process.env['TRUST_PROXY'] ?? 'loopback, linklocal, uniquelocal');
+
   // Security headers
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
@@ -120,6 +124,10 @@ export async function createApp() {
 }
 
 export async function startServer() {
+  const secret = process.env['JWT_SECRET'];
+  if (process.env['NODE_ENV'] === 'production' && (!secret || secret.length < 32 || secret === 'dev-secret-change-in-production')) {
+    throw new Error('JWT_SECRET must be set to 32+ random characters in production (the Docker image makes one for you)');
+  }
   const { app, pool } = await createApp();
 
   const httpServer = createServer(app);

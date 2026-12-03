@@ -12,8 +12,14 @@ const run = (cmd, env = {}, cwd = root) => {
 
 run('npm run build -w @hearby/shared');
 run('npm run build -w @hearby/server');
-// Empty API URL = same origin, so the web build talks to whichever host serves it.
-run('npx expo export -p web', { EXPO_PUBLIC_API_URL: '', CI: '1' }, path.join(root, 'apps/app'));
+// HEARBY_BASE_PATH: "" (default) serves everything at the root of the host; "/hearby" serves it under a sub-path
+// behind a reverse proxy that strips the prefix (see deploy/nginx-subpath.conf). The API URL is that same path,
+// so the web build always talks to whichever host serves it.
+const basePath = (process.env.HEARBY_BASE_PATH || '').replace(/\/+$/, '');
+if (basePath && !/^\/[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/.test(basePath)) throw new Error(`bad HEARBY_BASE_PATH: ${basePath}`);
+console.log(`base path: ${basePath || '(root)'}`);
+rmSync(path.join(root, 'apps/app/dist'), { recursive: true, force: true });
+run('npx expo export -p web', { EXPO_PUBLIC_API_URL: basePath, HEARBY_BASE_PATH: basePath, CI: '1' }, path.join(root, 'apps/app'));
 
 const pub = path.join(root, 'apps/server/public');
 rmSync(pub, { recursive: true, force: true });

@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../lib/api';
-import { DEMO_RESIDENT, DEMO_WORKER } from '../lib/config';
 import { getLocation } from '../lib/location';
 import { RtClient } from '../lib/rt';
 import { useRadioPrintPublisher } from '../lib/radioprint/useRadioPrint';
@@ -89,7 +88,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         const ch = await api<ChannelInfo>('/v1/channel', { token: session.token });
         if (!cancelled) setChannel(ch);
       } catch (e) {
-        if (!cancelled) { setError((e as Error).message); setReady(true); }
+        if (cancelled) return;
+        if (session.demo && (e as { status?: number }).status !== 0) {
+          // Private demo neighbourhoods are deleted after a day: start over cleanly instead of a broken screen.
+          removeItem('local', K_DEMO); setDemo({}); setSession(null);
+          setError('Your demo neighbourhood has expired. Press Demo neighbourhood to get a fresh one.');
+          setReady(true);
+          return;
+        }
+        setError((e as Error).message); setReady(true);
       }
     })();
     return () => { cancelled = true; };
@@ -102,26 +109,25 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     if (!rt) return;
     return rt.on((m) => {
       if (m.type === 'PRESENCE_UPDATED') {
-        setChannel((c) => c ? { ...c, memberCount: Number(m['memberCount']), signalLevel: m['signalLevel'] as ChannelInfo['signalLevel'] } : c);
+        setChannel((c) => {
+          if (!c) return c;
+          // Live sockets only add to the people already on the channel list (seen in the last 5 minutes).
+          const live = Number(m['memberCount']);
+          if (live <= c.memberCount) return c;
+          return { ...c, memberCount: live, signalLevel: m['signalLevel'] as ChannelInfo['signalLevel'] };
+        });
       }
     });
   }, [rt]);
 
   const signInDemo = useCallback(async (as: 'resident' | 'worker') => {
     setError(null);
-    const loginBoth = () => Promise.all([
-      loginSession(DEMO_RESIDENT.handle, DEMO_RESIDENT.password),
-      loginSession(DEMO_WORKER.handle, DEMO_WORKER.password),
-    ]);
-    let r: Session, w: Session;
-    try { [r, w] = await loginBoth(); } catch {
-      // Fresh server with no seeded neighbourhood yet: seed it, then retry once.
-      await api('/v1/demo/reset', { method: 'POST' });
-      [r, w] = await loginBoth();
-    }
+    // A private demo neighbourhood for this visitor only: its own street, neighbours, workers and history.
+    const d = await api<{ resident: Session & { lat: number; lng: number }; worker: Session & { lat: number; lng: number } }>(
+      '/v1/demo/sandbox', { method: 'POST' });
     const pair: DemoPair = {
-      resident: { ...r, lat: DEMO_RESIDENT.lat, lng: DEMO_RESIDENT.lng, demo: true },
-      worker: { ...w, lat: DEMO_WORKER.lat, lng: DEMO_WORKER.lng, demo: true },
+      resident: { token: d.resident.token, user: d.resident.user, lat: d.resident.lat, lng: d.resident.lng, demo: true },
+      worker: { token: d.worker.token, user: d.worker.user, lat: d.worker.lat, lng: d.worker.lng, demo: true },
     };
     setItem('local', K_DEMO, JSON.stringify(pair));
     setDemo(pair);
@@ -139,9 +145,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setSession(await loginSession(handle, password));
   }, []);
 
+  // "Reset demo data" = a brand-new private neighbourhood (never touches anyone else's).
   const resetDemo = useCallback(async () => {
     const as = session?.user.role === 'worker' ? 'worker' : 'resident';
-    await api('/v1/demo/reset', { method: 'POST' });
     await signInDemo(as);
   }, [session, signInDemo]);
 

@@ -15,6 +15,9 @@ import { getPubSub } from '../ws/pubsub.js';
 import { logger } from '../logger.js';
 import { purgeExpiredPrints } from '../radio/radio.js';
 import { DEMO_HANDLES } from '../seed/seed.js';
+import { purgeSandboxes } from '../routes/demo.js';
+
+let lastSandboxPurge = 0;
 
 export function startExpiryJob(pool: DbPool): NodeJS.Timeout {
   return setInterval(() => runExpiryCheck(pool), 30_000);
@@ -30,6 +33,16 @@ export async function runExpiryCheck(pool: DbPool): Promise<void> {
          WHERE user_id IN (SELECT id FROM "user" WHERE handle = ANY($1::text[]))`,
         [DEMO_HANDLES as string[]],
       );
+    }
+    // Private demo neighbourhoods: their seeded neighbours stay on the channel while the sandbox lives.
+    await pool.query(
+      `UPDATE presence SET last_seen = now()
+       WHERE user_id IN (SELECT id FROM "user" WHERE sandbox IS NOT NULL)`,
+    );
+    if (Date.now() - lastSandboxPurge > 10 * 60_000) {
+      lastSandboxPurge = Date.now();
+      const n = await purgeSandboxes(pool);
+      if (n) logger.info({ purged: n }, 'Expired demo sandboxes deleted');
     }
 
     // Second wave: offered jobs older than 2 min that haven't sent wave 2
