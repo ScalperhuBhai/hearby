@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { Trade } from '@hearby/shared';
 import { Button, Divider, ErrorNote, Field, Panel, PrimaryButton, Segmented, T, useWide } from '../src/components/ui';
 import { Icon, type IconName } from '../src/components/Icon';
@@ -30,6 +30,7 @@ const POINTS: [IconName, string, string][] = [
 export default function Onboarding() {
   const { session, role, signUp, signIn, signInDemo, error: sessionError } = useSession();
   const router = useRouter();
+  const { note } = useLocalSearchParams<{ note?: string }>();
   // Already signed in (e.g. a reload on /app/onboarding): go to your home page instead.
   useEffect(() => { if (session) router.replace((role === 'worker' ? '/offers' : '/tune') as never); }, [session, role, router]);
   const wide = useWide();
@@ -49,7 +50,7 @@ export default function Onboarding() {
 
   const intro = (
     <View style={{ gap: wide ? 32 : 16 }}>
-      <T size={18} weight={600} label="Hearby">hear<T size={18} weight={600} style={{ color: colors.orange }}>by</T></T>
+      <T size={18} weight={800} label="Hearby" style={{ letterSpacing: -0.4 }}>hear<T size={18} weight={800} style={{ backgroundColor: colors.accent, color: colors.onAccent, paddingHorizontal: 3, borderRadius: 4 }}>by</T></T>
       <View style={{ gap: 12, maxWidth: 560 }}>
         <T size={wide ? 40 : 30} weight={500}>The nearest trusted plumber, electrician or carpenter, within 50 m of your door</T>
         <T size={16} tone="secondary">Hearby brings back the neighbourhood radio channel. Call it when something breaks and the worker who fixed the flat upstairs answers in minutes</T>
@@ -110,7 +111,7 @@ export default function Onboarding() {
             <Segmented label="Trade" value={trade} onChange={setTrade} options={TRADES.map((t) => ({ value: t, label: t[0]!.toUpperCase() + t.slice(1) }))} />
           </View>
         )}
-        <ErrorNote message={err ?? sessionError} />
+        <ErrorNote message={err ?? sessionError ?? note ?? null} />
         <Button title={mode === 'join' ? `Join as ${pick}` : 'Log in'} busy={busy} full disabled={handle.length < 2 || password.length < 8}
           onPress={() => run(() => mode === 'join' ? signUp(handle.trim(), password, pick, pick === 'worker' ? trade : null) : signIn(handle.trim(), password), dest)} />
         <T size={12} tone="muted">You are only ever shown as a handle and a distance band</T>

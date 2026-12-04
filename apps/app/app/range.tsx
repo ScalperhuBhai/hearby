@@ -37,7 +37,7 @@ export default function JobsDoneNearby() {
   const wait = useAwaitBooking();
 
   useEffect(() => {
-    if (!session) { router.replace('/onboarding' as never); return; }
+    if (!session) { router.replace('/' as never); return; }
     let alive = true;
     setCells(null);
     (async () => {

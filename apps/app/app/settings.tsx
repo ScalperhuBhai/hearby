@@ -14,7 +14,7 @@ export default function Settings() {
   const key = `hearby.onlyTrusted.${session?.user.id ?? ''}`;
   const [only, setOnly] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  useEffect(() => { if (!session) router.replace('/onboarding' as never); else setOnly(getItem('local', key) === '1'); }, [session, router, key]);
+  useEffect(() => { if (!session) router.replace('/' as never); else setOnly(getItem('local', key) === '1'); }, [session, router, key]);
 
   const toggle = async () => {
     if (!session) return;
@@ -36,8 +36,8 @@ export default function Settings() {
               <T weight={500}>Only trusted workers</T>
               <T size={13} tone="secondary">Your calls go only to workers with 10 or more present-verified jobs</T>
             </View>
-            <View style={{ width: 40, height: 24, borderRadius: 12, backgroundColor: only ? colors.accent : colors.hairlineStrong, padding: 2, alignItems: only ? 'flex-end' : 'flex-start' }}>
-              <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: colors.white }} />
+            <View style={{ width: 40, height: 24, borderRadius: 12, backgroundColor: only ? colors.ink : colors.hairlineStrong, padding: 2, alignItems: only ? 'flex-end' : 'flex-start' }}>
+              <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: only ? colors.accent : colors.white }} />
             </View>
           </Pressable>
           <ErrorNote message={err} />

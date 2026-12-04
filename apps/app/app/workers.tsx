@@ -39,7 +39,7 @@ export default function Workers() {
   const [bookings, setBookings] = useState<BookingRow[]>([]);
 
   useEffect(() => {
-    if (!session) router.replace('/onboarding' as never);
+    if (!session) router.replace('/' as never);
     else if (role === 'worker') router.replace('/offers' as never);
   }, [session, role, router]);
   useEffect(() => {
@@ -79,8 +79,8 @@ export default function Workers() {
       {/* Channel strip (the reference's "complete your profile" bar): how much of the channel can come now */}
       <View accessible accessibilityLabel={`${inRange} of ${workers.length} workers on ${lbl.ch} are within 50 metres`}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.card, borderWidth: 1, borderColor: colors.hairline, padding: 12 }}>
-        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accentTint, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="radio" size={18} color={colors.accent} />
+        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="radio" size={18} color={colors.onAccent} />
         </View>
         <View style={{ flex: 1, gap: 6 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>

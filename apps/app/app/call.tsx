@@ -5,6 +5,7 @@ import { PRICE_BANDS, type Trade } from '@hearby/shared';
 import { Avatar, Badge, Button, Empty, ErrorNote, Field, Grid, Page, Panel, PrimaryButton, Segmented, T, TradeTile } from '../src/components/ui';
 import { Icon } from '../src/components/Icon';
 import { Calling } from '../src/components/Calling';
+import { Art, TRADE_ART } from '../src/components/Art';
 import { api } from '../src/lib/api';
 import { bandTile, etaMinutes, isInRange, rupees, trustLabel } from '../src/lib/format';
 import { useAwaitBooking } from '../src/lib/useAwaitBooking';
@@ -93,11 +94,11 @@ export default function Call() {
               return (
                 <Pressable key={x.t} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={`${x.name}. ${n} in range`} onPress={() => setTrade(x.t)}
                   style={(st) => [{ flexGrow: 1, flexBasis: 180, padding: 16, gap: 12, borderRadius: radius.card, borderWidth: 1,
-                    borderColor: on ? colors.accent : colors.hairlineStrong, backgroundColor: on ? colors.accentTint : (st as { hovered?: boolean }).hovered ? colors.raised : colors.card,
+                    borderColor: on ? colors.ink : colors.hairlineStrong, backgroundColor: on ? colors.accentTint : (st as { hovered?: boolean }).hovered ? colors.raised : colors.card,
                   } as ViewStyle, { transitionProperty: 'background-color, border-color', transitionDuration: '160ms', transitionTimingFunction: ease } as unknown as ViewStyle]}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <TradeTile trade={x.t} />
-                    {on && <Icon name="check" size={16} color={colors.accent} />}
+                    <Art name={TRADE_ART[x.t]!} size={64} rotate={-6} fallback={<TradeTile trade={x.t} />} />
+                    {on && <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={14} color={colors.accent} /></View>}
                   </View>
                   <View style={{ gap: 2 }}>
                     <T weight={500}>{x.name}</T>

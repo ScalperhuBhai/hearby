@@ -59,3 +59,16 @@ with three actions, and a tabbed grid. Hearby keeps the patterns and drops the p
   now; a dot marks who is on the channel now.
 - **UI-21** Phone tabs shall be Overview · Workers · Call · Chat · Settings; the desktop sidebar adds Jobs done nearby.
 - **UI-22** `/v1/channel` people shall include `rating` (average present-verified stars, one decimal, null until rated).
+
+## Straight into the product (4 Dec, owner)
+- **UI-23** Opening `/app/` with no session shall create a private demo neighbourhood and land on the overview
+  (`?as=worker`: the worker's offers); pages without a session go to `/app/`. Joining with your own handle stays at
+  `/app/onboarding`, which is where Sign out leads and where a failed demo (e.g. rate limit) lands with the reason.
+- **UI-24** A first-time visitor shall see a three-screen intro once per browser (owner reference 3ki1.PNG: electric blue,
+  huge italic type, rendered 3D object stickers, status cards, a lime button): 1 "Your street's LIVE channel",
+  2 "Call the channel" with In range / Nearby / Out of range cards, 3 "See who's near your door" on a map. Phone: one
+  screen at a time with Next and Skip; desktop: the three side by side with one "Get me in".
+- **UI-25** Colours: Lime `#B2FA0A` fills with Ink `#0F0E0E` text (never lime text on white; Deep Lime `#4F7A00` for
+  accent text), Ink, Mist `#F2F4EE`, Stone `#5E605C`; electric blue `#1F4BFF` for bold panels (intro, calling).
+- **UI-26** Art is rendered on our own GPU with SDXL 1.0 and documented in `docs/ART.md`; buttons, cards and motion stay
+  code. Floating stickers bob gently; all motion stops under reduced motion.

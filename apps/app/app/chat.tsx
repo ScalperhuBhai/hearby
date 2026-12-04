@@ -9,7 +9,7 @@ import { channelLabel } from '../src/lib/format';
 export default function ChannelChat() {
   const { session, channel } = useSession();
   const router = useRouter();
-  useEffect(() => { if (!session) router.replace('/onboarding' as never); }, [session, router]);
+  useEffect(() => { if (!session) router.replace('/' as never); }, [session, router]);
   const l = channel ? channelLabel(channel.geohash7) : null;
   const people = channel?.people ?? [];
   return (

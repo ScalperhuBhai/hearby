@@ -19,7 +19,7 @@ export default function EarningsScreen() {
   const [view, setView] = useState<'today' | 'all'>('all');
 
   useEffect(() => {
-    if (!session) { router.replace('/onboarding' as never); return; }
+    if (!session) { router.replace('/' as never); return; }
     if (role !== 'worker') { router.replace('/tune' as never); return; }
     api<Earnings>('/v1/earnings', { token: session.token }).then(setE).catch((x: Error) => setErr(x.message));
     api<BookingRow[]>('/v1/bookings', { token: session.token }).then(setJobs).catch(() => {});
@@ -70,7 +70,7 @@ export default function EarningsScreen() {
         <Panel title="Your trust level" label="Your trust level" action={e ? <Badge tone={e.trustLevel === 'trusted' ? 'positive' : 'neutral'}>{e.trustLevel}</Badge> : undefined}>
           <T mono size={32} weight={500}>{verified}<T mono size={16} tone="muted"> / 10</T></T>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.raised, overflow: 'hidden' }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 10, now: Math.min(verified, 10) }}>
-            <View style={{ width: `${pct * 100}%`, height: 8, borderRadius: 4, backgroundColor: verified >= 10 ? colors.positive : colors.accent }} />
+            <View style={{ width: `${pct * 100}%`, height: 8, borderRadius: 4, backgroundColor: colors.accent, borderWidth: 1, borderColor: colors.ink }} />
           </View>
           <T size={13} tone="secondary">{e ? `${trustLabel(e.allTime.jobCount, e.verifiedJobs, e.trustLevel)}${e.averageRating ? ` · ★ ${e.averageRating}` : ''}` : ''}</T>
           <T size={12} tone="muted">A job counts as present-verified when your arrival was proven by the code or the sound handshake. 10 of them make you trusted</T>

@@ -20,7 +20,7 @@ export default function Overview() {
   const [bookings, setBookings] = useState<BookingRow[] | null>(null);
 
   useEffect(() => {
-    if (!session) router.replace('/onboarding' as never);
+    if (!session) router.replace('/' as never);
     else if (role === 'worker') router.replace('/offers' as never);
   }, [session, role, router]);
   useEffect(() => {

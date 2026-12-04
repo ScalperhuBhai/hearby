@@ -4,6 +4,7 @@ import type { ChannelPerson } from '../lib/types';
 import { bandTile, etaMinutes } from '../lib/format';
 import { colors, ease, radius, trade as tradeColor } from '../theme';
 import { Icon, type IconName } from './Icon';
+import { Art, TRADE_ART } from './Art';
 import { Badge, T, useWide } from './ui';
 
 /**
@@ -22,13 +23,12 @@ export function Portrait({ p, w, h, big }: { p: ChannelPerson; w: number | `${nu
   const t = p.trade ?? '';
   const c = (tradeColor as Record<string, string>)[t] ?? colors.muted;
   return (
-    <View style={{ width: w, height: h, borderRadius: radius.card, backgroundColor: TINT[t] ?? colors.raised, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      <T size={big ? 40 : 28} weight={500} style={{ color: c, letterSpacing: 1 }}>{initials(p.handle)}</T>
-      {t && (
-        <View style={{ position: 'absolute', right: 8, bottom: 8, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={t as IconName} size={14} color={c} />
-        </View>
-      )}
+    <View style={{ width: w, height: h, borderRadius: radius.card, backgroundColor: TINT[t] ?? colors.raised, padding: 10, overflow: 'hidden' }}>
+      <T size={big ? 32 : 22} weight={800} style={{ color: c, fontStyle: 'italic' }}>{initials(p.handle)}</T>
+      {t && (TRADE_ART[t]
+        ? <Art name={TRADE_ART[t]!} size={big ? 96 : 60} rotate={-8} style={{ position: 'absolute', right: big ? 6 : 0, bottom: big ? 4 : 0 }}
+            fallback={<View style={{ position: 'absolute', right: 8, bottom: 8, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}><Icon name={t as IconName} size={14} color={c} /></View>} />
+        : null)}
     </View>
   );
 }
@@ -38,9 +38,9 @@ function Action({ icon, label, onPress, tone = 'neutral', on }: { icon: IconName
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={on != null ? { selected: on } : undefined} onPress={onPress}
       style={(st) => [{ width: 36, height: 36, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', borderWidth: 1,
-        borderColor: on || tone === 'accent' ? 'rgba(214,58,12,0.35)' : colors.hairlineStrong,
-        backgroundColor: on ? colors.accentTint : (st as { hovered?: boolean }).hovered ? colors.raised : colors.card } as ViewStyle, motion]}>
-      <Icon name={icon} size={16} color={tone === 'accent' || on ? colors.accent : colors.secondary} />
+        borderColor: on || tone === 'accent' ? colors.ink : colors.hairlineStrong,
+        backgroundColor: tone === 'accent' ? ((st as { hovered?: boolean }).hovered ? colors.accentHover : colors.accent) : on ? colors.ink : (st as { hovered?: boolean }).hovered ? colors.raised : colors.card } as ViewStyle, motion]}>
+      <Icon name={icon} size={16} color={tone === 'accent' ? colors.onAccent : on ? colors.accent : colors.secondary} />
     </Pressable>
   );
 }
@@ -76,7 +76,7 @@ export function WorkerListCard({ p, sector, saved, onCall, onChat, onSave }: {
           <Attr k="Jobs done" v={String(p.jobs)} />
           <Attr k="Present-verified" v={String(p.verifiedJobs)} />
           <Attr k="Rating" v={p.rating != null
-            ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="star" size={12} color={colors.accent} /><T size={12} weight={500} mono>{p.rating.toFixed(1)}</T></View>
+            ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="star" size={12} color={colors.accentInk} /><T size={12} weight={500} mono>{p.rating.toFixed(1)}</T></View>
             : 'not rated yet'} />
         </View>
       </View>
@@ -121,8 +121,8 @@ export function UnderlineTabs<V extends string>({ tabs, value, onChange, label }
         const on = t.value === value;
         return (
           <Pressable key={t.value} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.label} onPress={() => onChange(t.value)}
-            style={{ paddingHorizontal: 12, height: 40, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: on ? colors.accent : 'transparent', marginBottom: -1 }}>
-            <T size={14} weight={500} style={{ color: on ? colors.accent : colors.secondary }}>
+            style={{ paddingHorizontal: 12, height: 40, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: on ? colors.accent : 'transparent', marginBottom: -1 }}>
+            <T size={14} weight={on ? 600 : 500} style={{ color: on ? colors.text : colors.secondary }}>
               {t.label}{t.count != null ? <T size={12} mono tone="muted">  {t.count}</T> : null}
             </T>
           </Pressable>

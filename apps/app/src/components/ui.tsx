@@ -4,6 +4,7 @@ import type { SignalLevel } from '@hearby/shared';
 import { colors, ease, font, radius, trade as tradeColor, WIDE } from '../theme';
 import { meterBars } from '../lib/format';
 import { Icon, type IconName } from './Icon';
+import { Art, TRADE_ART } from './Art';
 
 /** Dashboard primitives — .kiro/specs/ui-dashboard/design.md */
 
@@ -16,11 +17,11 @@ const web = (s: Record<string, unknown>) => s as unknown as ViewStyle;
 const motion = web({ transitionProperty: 'background-color, border-color, color, opacity, transform', transitionDuration: '160ms', transitionTimingFunction: ease });
 
 type Tone = 'primary' | 'secondary' | 'muted' | 'accent' | 'positive' | 'negative' | 'white';
-const TONE: Record<Tone, string> = { primary: colors.text, secondary: colors.secondary, muted: colors.muted, accent: colors.accent, positive: colors.positive, negative: colors.negative, white: colors.white };
+const TONE: Record<Tone, string> = { primary: colors.text, secondary: colors.secondary, muted: colors.muted, accent: colors.accentInk, positive: colors.positive, negative: colors.negative, white: colors.white };
 
 /** Text in Geist (or Geist Mono). Sizes from the scale: 12, 13, 14, 16, 20, 28, 32, 40. */
 export function T({ children, size = 14, tone = 'primary', weight = 400, mono, style, numberOfLines, label, role }: {
-  children: React.ReactNode; size?: number; tone?: Tone; weight?: 400 | 500 | 600; mono?: boolean; style?: StyleProp<TextStyle>;
+  children: React.ReactNode; size?: number; tone?: Tone; weight?: 400 | 500 | 600 | 800; mono?: boolean; style?: StyleProp<TextStyle>;
   numberOfLines?: number; label?: string; role?: 'header' | 'alert' | 'text';
 }) {
   const lh = size <= 12 ? 16 : size <= 14 ? 20 : size <= 16 ? 24 : Math.round(size * 1.15);
@@ -113,8 +114,8 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export function Button({ title, onPress, variant = 'secondary', icon, disabled, busy, label, size = 'md', full, align = 'center' }: {
   title: string; onPress: () => void; variant?: Variant; icon?: IconName; disabled?: boolean; busy?: boolean; label?: string; size?: 'sm' | 'md' | 'lg'; full?: boolean; align?: 'center' | 'start';
 }) {
-  const h = size === 'lg' ? 48 : size === 'sm' ? 32 : 40;
-  const fg = variant === 'primary' ? colors.white : variant === 'danger' ? colors.negative : colors.text;
+  const h = size === 'lg' ? 52 : size === 'sm' ? 32 : 40;
+  const fg = variant === 'primary' ? colors.onAccent : variant === 'danger' ? colors.negative : colors.text;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label ?? title} accessibilityState={{ disabled: !!disabled || !!busy, busy: !!busy }}
       disabled={disabled || busy} onPress={onPress}
@@ -125,14 +126,14 @@ export function Button({ title, onPress, variant = 'secondary', icon, disabled, 
           : variant === 'danger' ? (hovered ? colors.negativeTint : colors.card)
           : (hovered ? colors.raised : colors.card);
         return [{
-          height: h, paddingHorizontal: size === 'sm' ? 12 : 16, borderRadius: radius.control, flexDirection: 'row', alignItems: 'center', justifyContent: align === 'start' ? 'flex-start' : 'center', gap: 8,
+          height: h, paddingHorizontal: size === 'sm' ? 12 : size === 'lg' ? 24 : 16, borderRadius: variant === 'primary' ? h / 2 : radius.control, flexDirection: 'row', alignItems: 'center', justifyContent: align === 'start' ? 'flex-start' : 'center', gap: 8,
           backgroundColor: bg, borderWidth: variant === 'primary' || variant === 'ghost' ? 0 : 1,
           borderColor: variant === 'danger' ? 'rgba(220,38,38,0.3)' : colors.hairlineStrong,
           opacity: disabled || busy ? 0.5 : 1, alignSelf: full ? 'stretch' : 'auto',
         } as ViewStyle, motion, pressed ? { transform: [{ scale: 0.98 }] } : null];
       }}>
       {icon && <Icon name={icon} size={16} color={fg} />}
-      <T size={size === 'lg' ? 15 : size === 'sm' ? 13 : 14} weight={500} numberOfLines={1} style={{ color: fg }}>{busy ? 'Working…' : title}</T>
+      <T size={size === 'lg' ? 16 : size === 'sm' ? 13 : 14} weight={variant === 'primary' ? 600 : 500} numberOfLines={1} style={{ color: fg }}>{busy ? 'Working…' : title}</T>
     </Pressable>
   );
 }
@@ -165,8 +166,8 @@ export function Segmented<V extends string>({ options, value, onChange, label }:
 }
 
 export function Badge({ children, tone = 'neutral', dot }: { children: React.ReactNode; tone?: 'neutral' | 'positive' | 'accent' | 'negative'; dot?: string }) {
-  const bg = tone === 'positive' ? colors.positiveTint : tone === 'accent' ? colors.accentTint : tone === 'negative' ? colors.negativeTint : colors.raised;
-  const fg = tone === 'positive' ? '#15803d' : tone === 'accent' ? colors.accent : tone === 'negative' ? colors.negative : colors.secondary;
+  const bg = tone === 'positive' ? colors.accent : tone === 'accent' ? colors.ink : tone === 'negative' ? colors.negativeTint : colors.raised;
+  const fg = tone === 'positive' ? colors.onAccent : tone === 'accent' ? colors.accent : tone === 'negative' ? colors.negative : colors.secondary;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: bg, borderRadius: 6, paddingHorizontal: 8, height: 22 }}>
       {dot && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: dot }} />}
@@ -181,7 +182,7 @@ export function Field({ label, hint, style, ...input }: TextInputProps & { label
       <T size={13} weight={500} tone="secondary">{label}</T>
       <TextInput accessibilityLabel={input.accessibilityLabel ?? label} placeholderTextColor={colors.muted} {...input}
         style={[{ fontFamily: font.sans, fontSize: 15, color: colors.text, minHeight: 40, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.control,
-          borderWidth: 1, borderColor: colors.hairlineStrong, backgroundColor: colors.card }, web({ outlineColor: colors.orange }), style]} />
+          borderWidth: 1, borderColor: colors.hairlineStrong, backgroundColor: colors.card }, web({ outlineColor: colors.accentInk }), style]} />
       {hint && <T size={12} tone="muted">{hint}</T>}
     </View>
   );
@@ -200,8 +201,8 @@ export function ErrorNote({ message }: { message: string | null }) {
 export function Note({ children, icon = 'check', tone = 'positive' }: { children: React.ReactNode; icon?: IconName; tone?: 'positive' | 'neutral' }) {
   return (
     <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: tone === 'positive' ? colors.positiveTint : colors.raised, borderRadius: radius.control, padding: 12 }}>
-      <Icon name={icon} color={tone === 'positive' ? colors.positive : colors.secondary} />
-      <T size={13} tone={tone === 'positive' ? 'positive' : 'secondary'} weight={500} style={{ flexShrink: 1 }}>{children}</T>
+      <Icon name={icon} color={tone === 'positive' ? colors.onAccent : colors.secondary} />
+      <T size={13} tone={tone === 'positive' ? 'primary' : 'secondary'} weight={500} style={{ flexShrink: 1 }}>{children}</T>
     </View>
   );
 }
@@ -217,7 +218,7 @@ export function SignalMeter({ level, size = 'md' }: { level: SignalLevel; size?:
     <View accessible accessibilityRole="progressbar" accessibilityLabel={`Signal ${level}`} accessibilityValue={{ min: 0, max: 5, now: bars }}
       style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 4 + 5 * unit }}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <View key={i} style={{ width: size === 'sm' ? 3 : 4, height: 4 + i * unit, borderRadius: 1, backgroundColor: i <= bars ? colors.positive : colors.hairlineStrong }} />
+        <View key={i} style={{ width: size === 'sm' ? 3 : 4, height: 4 + i * unit, borderRadius: 1, backgroundColor: i <= bars ? colors.accentInk : colors.hairlineStrong }} />
       ))}
     </View>
   );
@@ -244,7 +245,7 @@ export function TradeTile({ trade, size = 36 }: { trade: string; size?: number }
   const name = (['plumber', 'electrician', 'carpenter'].includes(trade) ? trade : 'users') as IconName;
   return (
     <View style={{ width: size, height: size, borderRadius: radius.control, backgroundColor: colors.raised, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={name} size={size >= 36 ? 18 : 16} color={c} />
+      {TRADE_ART[trade] ? <Art name={TRADE_ART[trade]!} size={size - 6} fallback={<Icon name={name} size={size >= 36 ? 18 : 16} color={c} />} /> : <Icon name={name} size={size >= 36 ? 18 : 16} color={c} />}
     </View>
   );
 }
@@ -265,7 +266,7 @@ export function ListRow({ children, onPress, selected, label, last }: { children
   if (!onPress) return <View accessible={!!label} accessibilityLabel={label} style={base}>{children}</View>;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!selected }} onPress={onPress}
-      style={(st) => [base, motion, { backgroundColor: selected ? colors.accentTint : (st as { hovered?: boolean }).hovered ? colors.raised : 'transparent' },
+      style={(st) => [base, motion, { backgroundColor: selected ? colors.accent : (st as { hovered?: boolean }).hovered ? colors.raised : 'transparent' },
         selected ? { borderBottomColor: 'transparent' } : null]}>
       {children}
     </Pressable>

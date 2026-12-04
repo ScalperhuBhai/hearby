@@ -46,7 +46,7 @@ export default function BookingScreen() {
     try { setB(await api<BookingDetail>(`/v1/bookings/${id}`, { token: session.token })); } catch (e) { setErr((e as Error).message); }
   }, [session, id]);
 
-  useEffect(() => { if (!session) router.replace('/onboarding' as never); }, [session, router]);
+  useEffect(() => { if (!session) router.replace('/' as never); }, [session, router]);
   useEffect(() => {
     void load();
     const t = setInterval(() => { void load(); setNow(Date.now()); }, 3000);
@@ -186,8 +186,8 @@ export default function BookingScreen() {
           {[1, 2, 3, 4, 5].map((n) => (
             <Pressable key={n} accessibilityRole="radio" accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`} accessibilityState={{ selected: stars === n, checked: stars === n }} onPress={() => setStars(n)}
               style={{ width: 44, height: 44, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', borderWidth: 1,
-                borderColor: stars >= n ? colors.accent : colors.hairlineStrong, backgroundColor: stars >= n ? colors.accentTint : colors.card }}>
-              <Icon name="star" size={18} color={stars >= n ? colors.accent : colors.muted} />
+                borderColor: stars >= n ? colors.ink : colors.hairlineStrong, backgroundColor: stars >= n ? colors.accent : colors.card }}>
+              <Icon name="star" size={18} color={stars >= n ? colors.onAccent : colors.muted} />
             </Pressable>
           ))}
         </View>
@@ -235,7 +235,7 @@ export default function BookingScreen() {
             </View>
             {!isWorker && b.workerRating != null && (
               <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }} accessible accessibilityLabel={`Average rating ${b.workerRating.toFixed(1)}, present-verified reviews`}>
-                <Icon name="star" color={colors.accent} />
+                <Icon name="star" color={colors.accentInk} />
                 <T mono weight={500}>{b.workerRating.toFixed(1)}</T>
                 <Badge tone="positive">Present-verified</Badge>
               </View>
@@ -285,16 +285,16 @@ function Stepper({ reached, wide }: { reached: number; wide: boolean }) {
       {ORDER.map((st, i) => {
         const done = reached > i || (reached === i && st === 'rated');
         const cur = reached === i && st !== 'rated';
-        const c = done ? colors.positive : cur ? colors.accent : colors.muted;
+        const c = done ? colors.onAccent : cur ? colors.accent : colors.muted;
         return (
           <View key={st} style={{ flex: 1, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`${STEP[st]!.name}: ${done ? 'done' : cur ? 'now' : 'not yet'}`}>
             <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%' }}>
-              <View style={{ flex: 1, height: 2, backgroundColor: i === 0 ? 'transparent' : reached >= i ? colors.positive : colors.hairline }} />
-              <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: c,
-                backgroundColor: done ? colors.positiveTint : cur ? colors.accentTint : colors.card }}>
+              <View style={{ flex: 1, height: 2, backgroundColor: i === 0 ? 'transparent' : reached >= i ? colors.ink : colors.hairline }} />
+              <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5,
+                backgroundColor: done ? colors.accent : cur ? colors.ink : colors.card, borderColor: done || cur ? colors.ink : colors.hairlineStrong }}>
                 <Icon name={done ? 'check' : STEP[st]!.icon} size={14} color={c} />
               </View>
-              <View style={{ flex: 1, height: 2, backgroundColor: i === ORDER.length - 1 ? 'transparent' : reached > i ? colors.positive : colors.hairline }} />
+              <View style={{ flex: 1, height: 2, backgroundColor: i === ORDER.length - 1 ? 'transparent' : reached > i ? colors.ink : colors.hairline }} />
             </View>
             {wide || cur ? <T size={12} weight={cur ? 500 : 400} tone={cur ? 'primary' : 'muted'} style={{ textAlign: 'center' }}>{STEP[st]!.name}</T> : null}
           </View>

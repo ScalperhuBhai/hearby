@@ -22,29 +22,36 @@ phone mock-up stretched over a laptop and clipped content. Spec: `.kiro/specs/ui
 - Every page: header (title, one line of context, one primary action, at most one secondary), then stat cards, then
   panels. Give the grid a rhythm: compact stats in a row, a wide panel next to a narrow one. Never a centred phone column.
 
-## Colour
-- Light graphite ramp: page `#fafafa`, card `#ffffff`, raised `#f4f4f5`, sidebar `#f6f6f6`, hairline 8 % ink.
-- Text roles: primary `#171717`, secondary `#525252`, muted `#737373`.
-- One accent, signal orange. `#ff4a1c` for marks (radar centre, selection bar); `#d63a0c` as a fill under white text
-  (4.7:1). Used for the primary action, the selection and one key figure. Nothing else is orange.
-- Trade colours only as small dots: plumber `#3b63f5`, electrician `#d99a00`, carpenter `#1f8a5c`.
-- No gradients, glows, coloured shadows, blur or tinted page backgrounds.
+## Colour (updated 4 Dec: lime + ink + electric blue)
+- Lime `#B2FA0A` is the accent **fill** (primary buttons, selection, live marks, the active phone tab); text and icons
+  on it are Ink `#0F0E0E`. Never lime text on white: use Deep Lime `#4F7A00` for accent text and lines.
+- Ink `#0F0E0E` for text and the active sidebar item; Mist `#F2F4EE` page; white cards; Stone `#5E605C` secondary text.
+- Electric blue `#1F4BFF` only for bold panels: the first-visit intro and the calling screen.
+- Selected surfaces are solid lime, never pale tints. No gradients or glows.
+- Trade colours only as small dots: plumber `#3b63f5`, electrician `#d99a00`, carpenter `#A0522D`.
 
 ## Type
 - Geist for the interface, Geist Mono for figures, distances, prices, codes and the channel tag. Both are served by
   Hearby itself (`public/fonts`, OFL): no third-party font requests.
-- Sizes: 12 meta, 14 body, 16 emphasis, 28–32 card figures, 28 page title. Weights 400/500, 600 rarely. Sentence case,
-  no uppercase tracked labels, tabular numbers, no trailing periods on labels and buttons.
+- Sizes: 12 meta, 14 body, 16 emphasis, 28–32 card figures, 28 page title. Weights 400/500, 600 rarely, in the app.
+  Sentence case, tabular numbers, no trailing periods on labels and buttons.
+- Bold panels (intro, calling) and the wordmark may use Geist 800 italic display type with tight tracking on big sizes
+  only; small text keeps normal spacing.
 
 ## Components
 - Radius 8 controls, 12 cards, 16 panels. Hairline borders; shadow at most `0 1px 2px rgba(0,0,0,0.05)`.
 - Icons: one line set (lucide paths, ISC), 16/18 px, stroke 1.5, colour of their text role.
 - Stat cards are a label, a number and one line of context. No sparklines or decoration.
-- Navigation rows 36 px, icon column fixed, current page = raised surface + `aria-current="page"`.
+- Navigation rows 36 px, icon column fixed, current page = Ink row with a lime icon + `aria-current="page"`.
+
+## Art
+- Rendered 3D objects and scenes from our own GPU (SDXL 1.0, `docs/ART.md`) for the intro, trade tiles, worker
+  portraits and the calling screen. Buttons and cards are always code.
 
 ## Motion
-- Only hover/press colour changes and state changes, `cubic-bezier(0.22,1,0.36,1)`, 160 ms. No loops, tilts, parallax,
-  rotating rings or blur. Respect `prefers-reduced-motion`.
+- Hover/press colour changes and state changes, `cubic-bezier(0.22,1,0.36,1)`, 160 ms. Loops only where something is
+  live or decorative on the intro: the calling pulse and slowly bobbing art stickers. No tilts of content, parallax or
+  blur. `prefers-reduced-motion` stops all of it.
 
 ## UX rules
 - One primary action per page, in the accent.

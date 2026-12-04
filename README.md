@@ -4,7 +4,7 @@
 
 Built for the [Kiroween 2026 Hackathon](https://kiroween.devpost.com) — category: **Resurrection**.
 
-**Try it now:** https://vixitai.com/hearby/ → **Open the app** → **Demo neighbourhood**. Free, no sign-up, works on a phone or a laptop.
+**Try it now:** https://vixitai.com/hearby/app/ → **Get me in**. You land in your own private demo street (12 neighbours, 6 workers). Free, no sign-up, works on a phone or a laptop. Open a second tab with `?as=worker` to play the worker.
 Run it yourself in one command: `docker compose up --build`, then open http://localhost:47100/.
 
 ---
@@ -28,6 +28,7 @@ Hearby brings back **the local channel**, rebuilt with today's tech:
 ## Features
 
 ### Built
+- **First-visit intro** — three bold screens (your street's live channel; call the channel; see who's near your door), then straight into your demo street. Art rendered on our own GPU with SDXL 1.0 ([docs/ART.md](docs/ART.md))
 - **Dashboard web app** — a sidebar app at laptop size (top bar and bottom tabs on phones): channel tag and signal meter, stat cards, panels. Design system in `.kiro/steering/design.md`, spec `.kiro/specs/ui-dashboard`
 - **Overview (tune in)** — your channel ("CH 09 · Sector 9"), who is on it, workers within 50 m, nearest worker, your bookings, and the **channel radar**: everyone placed on a ring for their distance band (the radar's directions are decorative, so nobody can be located)
 - **Workers** — workers near you as cards (initials portrait in the trade colour, distance band, jobs done, present-verified, rating) with Call / Chat / Save, sorted Nearest / Most trusted / Top rated; **My workers** grid: worked for you, saved, on the channel now. No faces or numbers are ever shown
@@ -73,7 +74,7 @@ cd hearby
 docker compose up --build        # first build takes a few minutes
 ```
 
-Open **http://localhost:47100/** → **Open the app** → **Demo neighbourhood**. For the worker side, open a second tab with `?as=worker` (the demo panel has an **Open worker tab** button), or use the role switch in the header.
+Open **http://localhost:47100/** → **Open the app** → **Get me in** (you land in your own private demo street). For the worker side, open a second tab with `?as=worker` (the demo panel has an **Open worker tab** button), or use the role switch in the header.
 
 The container is the same build that runs at https://vixitai.com/hearby/: production mode, a JWT secret generated on first start and kept in the `hearby-data` volume, PGlite in that volume, migrations at start-up, health check on `/healthz`. Port: `HEARBY_PORT=8080 docker compose up --build` to use another one. Stop with `docker compose down` (add `-v` to delete the data).
 
@@ -96,7 +97,7 @@ npm run build
 npm run demo
 ```
 
-Then open **http://127.0.0.1:47100/** (landing page) and press **Open the app**, or go straight to **http://127.0.0.1:47100/app/** and press **Demo neighbourhood** to play both sides (open a second tab with `?as=worker`, or use the role switch in the header). One server serves the landing page at `/`, the web app at `/app/`, the API at `/v1` and the WebSocket at `/rt`.
+Then open **http://127.0.0.1:47100/** (landing page) and press **Open the app**, or go straight to **http://127.0.0.1:47100/app/** and press **Get me in** to play both sides (open a second tab with `?as=worker`, or use the role switch in the header). One server serves the landing page at `/`, the web app at `/app/`, the API at `/v1` and the WebSocket at `/rt`.
 
 | Command | What it does |
 |---|---|

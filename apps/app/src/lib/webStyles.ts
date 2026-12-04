@@ -13,10 +13,10 @@ export function installWebStyles(): void {
   const css = `
 @font-face { font-family: 'Geist'; src: url('${base}/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'Geist Mono'; src: url('${base}/GeistMono-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-html, body { background: #fafafa; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-body { font-family: Geist, ui-sans-serif, system-ui, sans-serif; color: #171717; }
+html, body { background: #F2F4EE; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body { font-family: Geist, ui-sans-serif, system-ui, sans-serif; color: #0F0E0E; }
 :focus { outline: none; }
-:focus-visible { outline: 2px solid #ff4a1c; outline-offset: 2px; border-radius: 8px; }
+:focus-visible { outline: 2px solid #0F0E0E; box-shadow: 0 0 0 4px #B2FA0A; outline-offset: 2px; border-radius: 8px; }
 input::placeholder, textarea::placeholder { color: #8a8a8a; }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }
 `;

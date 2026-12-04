@@ -20,3 +20,5 @@ Refs: UI-6, UI-17. **Status:** [x] Done
 Refs: UI-1, UI-2, UI-17. **Status:** [x] Done
 ## T-UI10 — Calling screen (UI-18), Workers list + My workers grid (UI-19, UI-20), nav (UI-21), channel rating (UI-22)
 Refs: UI-18–UI-22. **Status:** [x] Done
+## T-UI11 — Auto demo on /app (UI-23), intro (UI-24), palette (UI-25), GPU art (UI-26)
+Refs: UI-23–UI-26. **Status:** [x] Done

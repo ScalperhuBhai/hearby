@@ -5,6 +5,7 @@ import type { ChannelPerson } from '../lib/types';
 import { bandTile } from '../lib/format';
 import { colors, radius } from '../theme';
 import { Icon } from './Icon';
+import { Art } from './Art';
 import { Button, T, useWide } from './ui';
 
 /**
@@ -33,14 +34,14 @@ export function Calling({ title, sub, people, state, onCancel, extra }: {
   } as unknown as ViewStyle;
   return (
     <View accessibilityLiveRegion="polite" accessibilityLabel={`${title}. ${sub}`}
-      style={{ backgroundColor: colors.accent, borderRadius: radius.panel, paddingVertical: wide ? 32 : 24, paddingHorizontal: 16, alignItems: 'center', gap: 8, overflow: 'hidden' }}>
-      <T size={wide ? 28 : 24} weight={500} tone="white" style={{ textAlign: 'center' }}>{title}</T>
+      style={{ backgroundColor: colors.blue, borderRadius: radius.panel, paddingVertical: wide ? 32 : 24, paddingHorizontal: 16, alignItems: 'center', gap: 8, overflow: 'hidden' }}>
+      <T size={wide ? 36 : 28} weight={800} tone="white" style={{ textAlign: 'center', fontStyle: 'italic', letterSpacing: -1 }}>{title}</T>
       <T size={14} style={{ color: 'rgba(255,255,255,0.85)', textAlign: 'center' }}>{sub}</T>
       <View style={{ width: S, height: S, marginVertical: 8 }}>
         {[0.94, 0.7, 0.44].map((f) => (
           <View key={f} style={{ position: 'absolute', left: c - f * c, top: c - f * c, width: f * S, height: f * S, borderRadius: f * c, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: f === 0.7 ? 'rgba(255,255,255,0.05)' : 'transparent' }} />
         ))}
-        {state === 'ringing' && <View style={[{ position: 'absolute', left: 0, top: 0, width: S, height: S, borderRadius: c, borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)' }, pulse]} />}
+        {state === 'ringing' && <View style={[{ position: 'absolute', left: 0, top: 0, width: S, height: S, borderRadius: c, borderWidth: 2, borderColor: colors.accent }, pulse]} />}
         {people.map((p, i) => {
           const r = (RING[p.distanceBand] ?? 0.94) * c;
           const a = start + (i / Math.max(n, 1)) * Math.PI * 2;
@@ -48,7 +49,7 @@ export function Calling({ title, sub, people, state, onCancel, extra }: {
           return (
             <View key={p.handle} accessible accessibilityLabel={`@${p.handle}, ${bandTile(p.distanceBand)} away`} style={{ position: 'absolute', left: x - 22, top: y - 22, alignItems: 'center', width: 44 }}>
               <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, borderWidth: 2, borderColor: 'rgba(255,255,255,0.5)', alignItems: 'center', justifyContent: 'center' }}>
-                <T size={13} weight={600} style={{ color: colors.accent }}>{initials(p.handle)}</T>
+                <T size={13} weight={600} style={{ color: colors.blue }}>{initials(p.handle)}</T>
               </View>
               <View style={{ position: 'absolute', top: 48, left: -48, width: 140, alignItems: 'center' }}>
                 <T size={11} weight={500} tone="white" numberOfLines={1}>@{p.handle}</T>
@@ -57,9 +58,9 @@ export function Calling({ title, sub, people, state, onCancel, extra }: {
             </View>
           );
         })}
-        <View style={{ position: 'absolute', left: c - B / 2, top: c - B / 2, width: B, height: B, borderRadius: B / 2, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center',
+        <View style={{ position: 'absolute', left: c - B / 2, top: c - B / 2, width: B, height: B, borderRadius: B / 2, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center',
           boxShadow: '0 8px 24px rgba(0,0,0,0.12)' } as unknown as ViewStyle}>
-          <Icon name="megaphone" size={wide ? 32 : 26} color={colors.accent} strokeWidth={1.75} />
+          <Art name="radio" size={B - 14} fallback={<Icon name="megaphone" size={wide ? 32 : 26} color={colors.onAccent} strokeWidth={1.75} />} />
         </View>
       </View>
       {extra}

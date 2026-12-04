@@ -75,10 +75,10 @@ export function Radar({ people, size = 420 }: { people: ChannelPerson[]; size?: 
   const label = `Channel radar. You are in the centre. ${workers.length} workers and ${people.length - workers.length} neighbours, shown by distance band only.`;
   const svg = h('svg', { viewBox: `0 0 ${size} ${size}`, width: '100%', style: { display: 'block', maxWidth: size, margin: '0 auto' }, role: 'img', 'aria-label': label },
     // 50 m channel area
-    h('circle', { cx: c, cy: c, r: EDGE * R, fill: '#fff6f2' }),
+    h('circle', { cx: c, cy: c, r: EDGE * R, fill: '#E9EDE2' }),
     ...MARKS.map(([f, t], i) => h('g', { key: `m${i}` },
-      h('circle', { cx: c, cy: c, r: f * R, fill: 'none', stroke: f === EDGE ? colors.orange : 'rgba(23,23,23,0.10)', strokeWidth: f === EDGE ? 1.25 : 1, strokeDasharray: f === EDGE ? '4 4' : undefined }),
-      h('text', { x: c + 6, y: c - f * R + 14, fill: f === EDGE ? colors.accent : '#8a8a8a', fontSize: 11, fontFamily: font.mono }, t),
+      h('circle', { cx: c, cy: c, r: f * R, fill: 'none', stroke: f === EDGE ? colors.accentInk : 'rgba(23,23,23,0.10)', strokeWidth: f === EDGE ? 1.25 : 1, strokeDasharray: f === EDGE ? '4 4' : undefined }),
+      h('text', { x: c + 6, y: c - f * R + 14, fill: f === EDGE ? colors.accentInk : '#8a8a8a', fontSize: 11, fontFamily: font.mono }, t),
     )),
     h('line', { x1: c - R, y1: c, x2: c + R, y2: c, stroke: 'rgba(23,23,23,0.06)' }),
     h('line', { x1: c, y1: c - R, x2: c, y2: c + R, stroke: 'rgba(23,23,23,0.06)' }),
@@ -91,8 +91,8 @@ export function Radar({ people, size = 420 }: { people: ChannelPerson[]; size?: 
       h('title', null, `@${d.p.handle} · ${d.p.trade ?? 'worker'} · ${d.p.distanceBand}`),
     )),
     // you
-    h('circle', { cx: c, cy: c, r: 14, fill: 'rgba(255,74,28,0.14)' }),
-    h('circle', { cx: c, cy: c, r: 6, fill: colors.orange, stroke: '#ffffff', strokeWidth: 2 }),
+    h('circle', { cx: c, cy: c, r: 14, fill: colors.accent }),
+    h('circle', { cx: c, cy: c, r: 6, fill: colors.ink, stroke: '#ffffff', strokeWidth: 2 }),
   );
   return (
     <View style={{ gap: 12 }}>
@@ -102,7 +102,7 @@ export function Radar({ people, size = 420 }: { people: ChannelPerson[]; size?: 
           <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><TradeDot trade={t} /><T size={12} tone="secondary">{t[0]!.toUpperCase() + t.slice(1)}</T></View>
         ))}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><TradeDot trade={null} size={6} /><T size={12} tone="secondary">Neighbour</T></View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.orange }} /><T size={12} tone="secondary">You</T></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.ink, borderWidth: 2, borderColor: colors.accent }} /><T size={12} tone="secondary">You</T></View>
       </View>
       <T size={12} tone="muted" style={{ textAlign: 'center' }}>Distance bands only. Directions on the radar are not real, so nobody can be located from it</T>
     </View>

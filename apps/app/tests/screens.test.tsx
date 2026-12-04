@@ -45,8 +45,9 @@ describe('key components', () => {
   it('primary button is accessible and uses the accent with readable contrast', () => {
     const html = renderToStaticMarkup(<PrimaryButton title="Call the channel" onPress={() => {}} />);
     expect(html).toContain('aria-label="Call the channel"');
-    expect(colors.orange).toBe('#ff4a1c');
-    expect(colors.accent).toBe('#d63a0c');
+    // Lime button with Ink text (19.2:1); lime is never used as text on white
+    expect(colors.accent).toBe('#B2FA0A');
+    expect(colors.onAccent).toBe('#0F0E0E');
   });
   it('worker card (reference screen 2) shows trust, rating and distance band, and three named actions; never a number or address', () => {
     const html = renderToStaticMarkup(<WorkerListCard p={{ ...worker, rating: 4.8 }} sector="Sector 4" saved={false} onCall={() => {}} onChat={() => {}} onSave={() => {}} />);

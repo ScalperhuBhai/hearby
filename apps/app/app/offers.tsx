@@ -33,7 +33,7 @@ export default function Offers() {
     try { setOffers(await api<Offer[]>('/v1/offers', { token: session.token })); } catch (e) { setErr((e as Error).message); }
   }, [session]);
 
-  useEffect(() => { if (!session) router.replace('/onboarding' as never); else if (role === 'resident') router.replace('/tune' as never); }, [session, role, router]);
+  useEffect(() => { if (!session) router.replace('/' as never); else if (role === 'resident') router.replace('/tune' as never); }, [session, role, router]);
   useEffect(() => {
     if (!ready || !session) return;
     const side = () => {
@@ -72,7 +72,7 @@ export default function Offers() {
       </StatRow>
       <ErrorNote message={err} />
       <Grid cols={[3, 2]}>
-        <Panel title="Incoming calls" meta={offers ? `${list.length}` : undefined} action={list.length ? <Badge tone="accent" dot={colors.orange}>Live</Badge> : undefined}>
+        <Panel title="Incoming calls" meta={offers ? `${list.length}` : undefined} action={list.length ? <Badge tone="accent" dot={colors.accent}>Live</Badge> : undefined}>
           {offers === null ? <T size={13} tone="muted">Listening…</T> : list.length === 0 ? (
             <Empty icon="radio" title="Quiet on the channel">Offers appear here the moment a neighbour calls. The nearest worker hears it first</Empty>
           ) : (

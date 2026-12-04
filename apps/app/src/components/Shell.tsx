@@ -55,7 +55,7 @@ function useNav() {
 
 function Wordmark() {
   return (
-    <T size={18} weight={600} label="Hearby">hear<T size={18} weight={600} style={{ color: colors.orange }}>by</T></T>
+    <T size={18} weight={800} label="Hearby" style={{ letterSpacing: -0.4 }}>hear<T size={18} weight={800} style={{ backgroundColor: colors.accent, color: colors.onAccent, paddingHorizontal: 3, borderRadius: 4 }}>by</T></T>
   );
 }
 
@@ -83,11 +83,11 @@ function NavLink({ item, active, onGo }: { item: NavItem; active: boolean; onGo:
       {...({ 'aria-current': active ? 'page' : undefined } as object)}
       onPress={onGo}
       style={(st) => [{ height: 36, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, borderRadius: radius.control,
-        backgroundColor: active ? colors.card : (st as { hovered?: boolean }).hovered ? 'rgba(23,23,23,0.04)' : 'transparent',
-        borderWidth: 1, borderColor: active ? colors.hairline : 'transparent' } as ViewStyle, motion,
+        backgroundColor: active ? colors.ink : (st as { hovered?: boolean }).hovered ? colors.raised : 'transparent',
+        borderWidth: 1, borderColor: active ? colors.ink : 'transparent' } as ViewStyle, motion,
         active ? ({ boxShadow: '0 1px 2px rgba(0,0,0,0.05)' } as unknown as ViewStyle) : null]}>
-      <View style={{ width: 18, alignItems: 'center' }}><Icon name={item.icon} size={16} color={active ? colors.text : colors.muted} /></View>
-      <T size={14} weight={active ? 500 : 400} tone={active ? 'primary' : 'secondary'}>{item.label}</T>
+      <View style={{ width: 18, alignItems: 'center' }}><Icon name={item.icon} size={16} color={active ? colors.accent : colors.muted} /></View>
+      <T size={14} weight={active ? 600 : 400} tone={active ? 'white' : 'secondary'}>{item.label}</T>
     </Pressable>
   );
 }
@@ -199,8 +199,10 @@ function BottomTabs() {
         return (
           <Pressable key={it.href} accessibilityRole="tab" accessibilityLabel={it.label} accessibilityState={{ selected: on }} onPress={() => router.push(it.href as never)}
             style={{ flex: 1, height: 56, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-            <Icon name={it.icon} size={18} color={on ? colors.accent : colors.muted} />
-            <T size={11} weight={on ? 500 : 400} style={{ color: on ? colors.accent : colors.muted }}>{it.short}</T>
+            <View style={{ width: 52, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.accent : 'transparent' }}>
+              <Icon name={it.icon} size={18} color={on ? colors.onAccent : colors.muted} />
+            </View>
+            <T size={11} weight={on ? 600 : 400} style={{ color: on ? colors.text : colors.muted }}>{it.short}</T>
           </Pressable>
         );
       })}
