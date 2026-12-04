@@ -81,3 +81,19 @@ with three actions, and a tabbed grid. Hearby keeps the patterns and drops the p
   their distance ring, nearest first, each in the free spot farthest from the others; positions are decorative.
 - **UI-28** Headings, panel titles and figures use bold italic display type; primary buttons are lime with an ink
   outline; the active sidebar row is electric blue.
+
+## Tune in, live GPS, zoom, demo autopilot (4 Dec, owner)
+- **UI-29** WHEN a signed-in visitor opens the app AND location is not yet allowed, THE app SHALL show a centre-screen
+  "Tune in to your street" prompt (CB-radio voice) explaining that the channel is everyone within 50 m, with
+  "Allow location" and "Not now · use the demo street"; a blocked state SHALL explain how to re-allow. When a fix
+  arrives, the map SHALL show the user's OWN live position (pin, accuracy ring, coordinates) and a LIVE GPS chip.
+  Other people SHALL still be shown only as distance bands; their coordinates are never sent to clients.
+  Real accounts SHALL post presence from the live fix; demo streets keep their private server location so two
+  visitors never share a channel.
+- **UI-30** THE overview map SHALL zoom in and out (buttons and mouse wheel, 0.8×–2.2×) on the same illustrated street
+  art; bubbles keep their size while distances spread; the art pans to a spot picked from the real position and
+  drifts slowly. Every element on the map SHALL be clickable (workers → call that trade, neighbours → channel chat,
+  worker count → workers, GPS chip → Tune in).
+- **UI-31** WHEN a visitor in a demo street calls the channel AND nobody plays the worker tab within ~14 s, another
+  demo worker of that trade SHALL answer through the public API (accept → on my way → arrival proven with the code →
+  done), and the booking SHALL be labelled "Demo worker · answers by itself". Real accounts are never auto-answered.

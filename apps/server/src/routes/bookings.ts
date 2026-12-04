@@ -14,6 +14,7 @@
  * Design: design.md § API routes; requirements.md AC-06–AC-09
  */
 
+import { isAutopiloted } from '../jobs/autopilot.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
@@ -389,6 +390,7 @@ bookingsRouter.get('/:id', requireAuth, async (req, res) => {
       id: r['id'],
       state: r['state'],
       proofMethod: (pr[0]?.['method'] as string | undefined) ?? null,
+      autopilot: isAutopiloted(r['id'] as string),
       pricePaise: r['price_paise'],
       commissionPaise: r['commission_paise'],
       workerPayoutPaise: r['worker_payout_paise'],

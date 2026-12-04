@@ -24,3 +24,9 @@ Refs: UI-18–UI-22. **Status:** [x] Done
 Refs: UI-23–UI-26. **Status:** [x] Done
 ## T-UI12 — Overview map (UI-27) and display-type pass (UI-28)
 Refs: UI-27, UI-28. **Status:** [x] Done
+## T-UI13 — Tune-in prompt + live GPS (UI-29), map zoom + clickable map (UI-30), demo autopilot (UI-31)
+- [x] `src/components/LocationGate.tsx`, `src/lib/location.ts` (permission state, live fix, coords), session liveFix
+- [x] `ChannelMap`: zoom, live pin + accuracy ring, GPS chip, panning art, clickable neighbours / count
+- [x] `apps/server/src/jobs/autopilot.ts`, hooked after job dispatch; booking `autopilot` flag + label
+- [x] Verify: tests, typecheck, journey 1440/390, autopilot run in a demo street, Docker from a fresh clone
+Refs: UI-29–UI-31. **Status:** [x] Done

@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../lib/api';
-import { getLocation } from '../lib/location';
+import { getLocation, locationPermission, requestLiveFix, type LiveFix } from '../lib/location';
 import { RtClient } from '../lib/rt';
 import { useRadioPrintPublisher } from '../lib/radioprint/useRadioPrint';
 import { getItem, removeItem, setItem } from '../lib/storage';
@@ -26,6 +26,12 @@ interface Ctx {
   switchRole: () => void;
   signOut: () => void;
   refreshChannel: () => Promise<ChannelInfo | null>;
+  /** The user's own live GPS fix (spec UI-29), or null when location is off. Never sent to other clients. */
+  liveFix: LiveFix | null;
+  setLiveFix: (f: LiveFix | null) => void;
+  /** Open the centre-screen "Tune in" location prompt. */
+  askLocation: boolean;
+  setAskLocation: (v: boolean) => void;
 }
 
 const SessionCtx = createContext<Ctx | null>(null);
@@ -49,6 +55,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [rt, setRt] = useState<RtClient | null>(null);
   const [booted, setBooted] = useState(false);
+  const [liveFix, setLiveFix] = useState<LiveFix | null>(null);
+  const [askLocation, setAskLocation] = useState(false);
   const rtRef = useRef<RtClient | null>(null);
   useRadioPrintPublisher(session?.token, session?.demo, session?.user.id);
 
@@ -105,6 +113,24 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, [session, booted]);
 
   useEffect(() => () => { rtRef.current?.close(); }, []);
+
+  // Location already allowed: read a live fix quietly, no prompt (spec UI-29).
+  useEffect(() => {
+    if (!session) return;
+    let off = false;
+    void locationPermission().then((st) => {
+      if (st === 'granted' && !off) requestLiveFix(8000).then((f) => { if (!off) setLiveFix(f); }).catch(() => {});
+    });
+    return () => { off = true; };
+  }, [session]);
+
+  // A real (non-demo) account follows the live fix: presence moves to the real spot and the channel is re-tuned.
+  // Demo streets keep their own private location so visitors never share a channel (spec UI-29).
+  useEffect(() => {
+    if (!session || session.demo || !liveFix || !ready) return;
+    void api('/v1/presence', { method: 'POST', token: session.token, body: { lat: liveFix.lat, lng: liveFix.lng } })
+      .then(() => api<ChannelInfo>('/v1/channel', { token: session.token })).then(setChannel).catch(() => {});
+  }, [session, liveFix, ready]);
 
   // Live presence count from the radio.
   useEffect(() => {
@@ -174,7 +200,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<Ctx>(() => ({
     session, booted, demo, ready, rt, channel, error, role, signInDemo, signIn, resetDemo, signUp, switchRole, signOut, refreshChannel,
-  }), [session, booted, demo, ready, rt, channel, error, role, signInDemo, signIn, resetDemo, signUp, switchRole, signOut, refreshChannel]);
+    liveFix, setLiveFix, askLocation, setAskLocation,
+  }), [session, booted, demo, ready, rt, channel, error, role, signInDemo, signIn, resetDemo, signUp, switchRole, signOut, refreshChannel, liveFix, askLocation]);
 
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>;
 }

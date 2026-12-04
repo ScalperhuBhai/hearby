@@ -25,3 +25,37 @@ export async function getLocation(): Promise<Fix> {
     return { ...DEMO_CENTRE, source: 'demo' };
   }
 }
+
+/** A live GPS fix from the device (spec UI-29): the user's own position, shown only on their own screen. */
+export interface LiveFix { lat: number; lng: number; accuracy: number; at: number }
+export type PermState = 'granted' | 'prompt' | 'denied' | 'unsupported';
+
+/** Browser permission state for location, without triggering the browser prompt. */
+export async function locationPermission(): Promise<PermState> {
+  if (Platform.OS !== 'web') return 'unsupported';
+  try {
+    const nav = (globalThis as unknown as { navigator?: Navigator }).navigator;
+    if (!nav?.geolocation) return 'unsupported';
+    if (!nav.permissions?.query) return 'unsupported';
+    const st = await nav.permissions.query({ name: 'geolocation' as PermissionName });
+    return st.state as PermState;
+  } catch { return 'unsupported'; }
+}
+
+/** Ask the browser for a precise fix (this is what shows the browser's own permission prompt). */
+export function requestLiveFix(timeoutMs = 12000): Promise<LiveFix> {
+  return new Promise((resolve, reject) => {
+    const nav = (globalThis as unknown as { navigator?: Navigator }).navigator;
+    if (!nav?.geolocation) { reject(Object.assign(new Error('unsupported'), { code: 0 })); return; }
+    nav.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy), at: Date.now() }),
+      (e) => reject(Object.assign(new Error(e.message), { code: e.code })),
+      { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 30000 });
+  });
+}
+
+/** "19.1204° N · 72.8461° E" (4 decimals, about 10 m). */
+export function formatCoords(lat: number, lng: number): string {
+  const f = (v: number, p: string, n: string) => `${Math.abs(v).toFixed(4)}° ${v >= 0 ? p : n}`;
+  return `${f(lat, 'N', 'S')} · ${f(lng, 'E', 'W')}`;
+}

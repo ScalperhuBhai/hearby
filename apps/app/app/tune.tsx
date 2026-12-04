@@ -15,7 +15,7 @@ const LIVE = ['accepted', 'on_the_way', 'arrived', 'done'];
 const STATE: Record<string, string> = { accepted: 'Accepted', on_the_way: 'On the way', arrived: 'Arrived', done: 'Done, rate it', rated: 'Rated', cancelled: 'Cancelled', expired: 'Expired' };
 
 export default function Overview() {
-  const { session, channel, ready, error, role, refreshChannel } = useSession();
+  const { session, channel, ready, error, role, refreshChannel, liveFix, setAskLocation } = useSession();
   const router = useRouter();
   const [bookings, setBookings] = useState<BookingRow[] | null>(null);
 
@@ -46,6 +46,8 @@ export default function Overview() {
           booking={active ? { label: `${active.trade} · ${STATE[active.state] ?? active.state}` } : null}
           onOpenBooking={() => active && router.push(`/booking/${active.id}` as never)}
           onCall={() => router.push('/call' as never)}
+          fix={liveFix} demo={!!session?.demo} onLocate={() => setAskLocation(true)}
+          onNeighbour={() => router.push('/chat' as never)} onWorkers={() => router.push('/workers' as never)}
           onWorker={(p) => router.push({ pathname: '/call', params: { trade: p.trade ?? 'plumber' } } as never)} />
         <View style={{ gap: 16 }}>
           {active && (

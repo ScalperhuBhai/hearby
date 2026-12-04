@@ -203,7 +203,7 @@ export default function BookingScreen() {
   const stateBadge = cancelled ? <Badge tone="negative">Cancelled</Badge> : b.state === 'rated' ? <Badge tone="positive">Complete</Badge> : <Badge tone="accent">{STEP[b.state]?.name ?? b.state}</Badge>;
 
   return (
-    <Page eyebrow={<View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>{stateBadge}{b.isOutOfRange && <Badge>Out of range</Badge>}</View>}
+    <Page eyebrow={<View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>{stateBadge}{b.isOutOfRange && <Badge>Out of range</Badge>}{b.autopilot && !isWorker && <Badge tone="accent">Demo worker · answers by itself</Badge>}</View>}
       title={`${cap(b.trade)} · ${b.description}`}
       context={`${isWorker ? 'Your job for' : 'Your booking with'} @${other} · ${rupees(b.pricePaise)} upfront`}>
       {sosAlert && <ErrorNote message={sosAlert} />}
@@ -214,6 +214,7 @@ export default function BookingScreen() {
             <View style={{ gap: 16, paddingTop: cancelled ? 0 : 8 }}>{current}</View>
             <ErrorNote message={err} />
             {info && <Note>{info}</Note>}
+            {b.autopilot && !isWorker && !['done', 'rated', 'cancelled'].includes(b.state) && <Note icon="radio" tone="neutral">{`@${b.workerHandle} is a demo worker: in this demo street it answers by itself so you can see the whole booking alone. Steps update live; on a real street a real worker does this.`}</Note>}
           </Panel>
           <Panel title="Money" meta={b.isOutOfRange ? 'out of range · 15 %' : 'in range · 10 %'}>
             <Line k="Upfront price" v={rupees(b.pricePaise)} />

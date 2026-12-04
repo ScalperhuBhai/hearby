@@ -24,3 +24,11 @@ describe('format helpers', () => {
     expect(trustLabel(15, 12, 'trusted')).toBe('15 jobs · 12 present-verified · trusted');
   });
 });
+
+import { formatCoords } from '../src/lib/location';
+describe('live GPS coordinates (UI-29)', () => {
+  it('formats the user\'s own position to 4 decimals with hemispheres', () => {
+    expect(formatCoords(19.12044, 72.84613)).toBe('19.1204° N · 72.8461° E');
+    expect(formatCoords(-33.8688, -151.2093)).toBe('33.8688° S · 151.2093° W');
+  });
+});

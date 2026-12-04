@@ -20,7 +20,7 @@ export interface Offer {
 }
 
 export interface BookingDetail {
-  id: string; state: BookingState; proofMethod?: 'radio' | 'sound' | 'code' | null; pricePaise: number; commissionPaise: number | null;
+  id: string; state: BookingState; proofMethod?: 'radio' | 'sound' | 'code' | null; autopilot?: boolean; pricePaise: number; commissionPaise: number | null;
   workerPayoutPaise: number | null; isOutOfRange: boolean; rating: number | null;
   trade: Trade; description: string; workerHandle: string; residentHandle: string;
   workerTrade: Trade; workerRating: number | null; workerTrustLevel: string; workerVerifiedJobs: number; workerJobs: number;

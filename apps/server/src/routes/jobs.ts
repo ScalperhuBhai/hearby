@@ -18,6 +18,7 @@ import {
 } from '@hearby/shared';
 import { sendToUser, getConnection } from '../ws/connections.js';
 import { getPubSub } from '../ws/pubsub.js';
+import { maybeAutopilot } from '../jobs/autopilot.js';
 import { logger } from '../logger.js';
 
 export const jobsRouter = Router();
@@ -77,6 +78,7 @@ jobsRouter.post('/', requireAuth, async (req, res) => {
 
   // Fan-out offers to nearby workers (wave 1)
   await dispatchOffers(pool, jobId, geohash7, lat, lng, trade, 1);
+  maybeAutopilot(jobId, user.id);   // demo streets only (spec UI-31)
 
   res.status(201).json({
     ok: true,
