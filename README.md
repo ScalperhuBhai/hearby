@@ -4,7 +4,7 @@
 
 Built for the [Kiroween 2026 Hackathon](https://kiroween.devpost.com) — category: **Resurrection**.
 
-**Try it now:** https://vixitai.com/hearby/app/ → **Get me in**. You land in your own private demo street (12 neighbours, 6 workers). Free, no sign-up, works on a phone or a laptop. Open a second tab with `?as=worker` to play the worker.
+**Try it now:** https://vixitai.com/hearby/app/ → **Get me in** → allow location (or **use the demo street**). You land in your own private demo street (12 neighbours, 6 workers). Tap the nearest plumber, describe the job and send: if you don't open a worker tab, a demo worker answers by itself within about 14 seconds, so one tab is enough. To play the worker yourself, open a second tab with `?as=worker`. Free, no sign-up, works on a phone or a laptop.
 Run it yourself in one command: `docker compose up --build`, then open http://localhost:47100/.
 
 ---
@@ -32,6 +32,8 @@ Hearby brings back **the local channel**, rebuilt with today's tech:
 - **Dashboard web app** — a sidebar app at laptop size (top bar and bottom tabs on phones): channel tag and signal meter, stat cards, panels. Design system in `.kiro/steering/design.md`, spec `.kiro/specs/ui-dashboard`
 - **Overview map** — your street with you in the middle and the 50 m channel ring: workers as bubbles at their distance band (nearest highlighted), neighbours as anonymous "?" squares, the channel numbers on the map, and one "Call N workers" button. Positions are decorative, so nobody can be located
 - **Workers** — workers near you as cards (initials portrait in the trade colour, distance band, jobs done, present-verified, rating) with Call / Chat / Save, sorted Nearest / Most trusted / Top rated; **My workers** grid: worked for you, saved, on the channel now. No faces or numbers are ever shown
+- **Tune in** — a centre-screen location prompt in the CB style (allow location, or use the demo street). With location on, your own live GPS position shows on the map (pin, accuracy ring, LIVE GPS chip); everyone else stays a distance band. Zoom in and out, and every map element is clickable
+- **Demo autopilot** — in a demo street, if nobody plays the worker tab within about 14 s, another demo worker of that trade answers through the public API (accept → on my way → arrival proven with the code → done), labelled "Demo worker · answers by itself". Real accounts are never auto-answered; `DEMO_AUTOPILOT=0` turns it off
 - **Call the channel** — trade picker with how many are in range, one-line problem (120 chars), now/later, price band, who will hear the call; then a full-colour calling screen with the workers being called placed by distance, and Cancel
 - **Nearest-first offers** — worker inbox with offers waiting, today's pay, present-verified jobs and rating; first accept wins; ETA after accept
 - **Booking flow** — accepted → on the way → arrived (proof of presence) → done → rate, as a progress bar with one action per step, the arrival code, the money split and the booking chat
