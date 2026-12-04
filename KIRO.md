@@ -40,9 +40,9 @@ How it compared with vibe coding: the specs gave every phase, including the ones
 
 ## 5. Steering docs
 
-`.kiro/steering/` holds five files: `product.md`, `tech.md` (locked stack, commission rules, booking states), `structure.md` (layout and conventions), `design.md` (colour tokens, 3D card patterns, screen map, UX rules) and `kiroween-rules.md` (the compliance checklist, always included).
+`.kiro/steering/` holds five files: `product.md`, `tech.md` (locked stack, commission rules, booking states), `structure.md` (layout and conventions), `design.md` (the design system: colours, type, layout, motion, UX rules; rewritten on 4 Dec from a 3D-collage look to a dashboard system, see the UI note above) and `kiroween-rules.md` (the compliance checklist, always included).
 
-**Biggest difference: `kiroween-rules.md` and `design.md`.** The rules file kept every phase honest about the things that disqualify a submission (never ignore `.kiro`, disclose pre-existing code, only claim built features, MIT licence, English, no third-party trademarks or music). `design.md` gave the app one look (CB-radio dial, signal meter, orange primary button, flat colour cards, restrained 3D tilt that turns off for reduced motion) so screens written at different times still match. `tech.md` was a close third for the money rules.
+**Biggest difference: `kiroween-rules.md` and `design.md`.** The rules file kept every phase honest about the things that disqualify a submission (never ignore `.kiro`, disclose pre-existing code, only claim built features, MIT licence, English, no third-party trademarks or music). `design.md` gave the app one look (first a CB-radio 3D collage; on 4 Dec a dashboard system with lime buttons, ink text, electric-blue panels and bold italic display type, and every screen was rebuilt from the `ui-dashboard` spec) so screens written at different times still match. `tech.md` was a close third for the money rules.
 
 ## 6. MCP
 
