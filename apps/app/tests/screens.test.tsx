@@ -2,6 +2,8 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PeopleTable } from '../src/components/PeopleTable';
+import { WorkerListCard, WorkerTile } from '../src/components/WorkerCards';
+import { Calling } from '../src/components/Calling';
 import { Radar } from '../src/components/Radar';
 import { PrimaryButton, SignalMeter } from '../src/components/ui';
 import { colors } from '../src/theme';
@@ -45,5 +47,28 @@ describe('key components', () => {
     expect(html).toContain('aria-label="Call the channel"');
     expect(colors.orange).toBe('#ff4a1c');
     expect(colors.accent).toBe('#d63a0c');
+  });
+  it('worker card (reference screen 2) shows trust, rating and distance band, and three named actions; never a number or address', () => {
+    const html = renderToStaticMarkup(<WorkerListCard p={{ ...worker, rating: 4.8 }} sector="Sector 4" saved={false} onCall={() => {}} onChat={() => {}} onSave={() => {}} />);
+    expect(html).toContain('@rajan_plumber');
+    expect(html).toContain('4.8');
+    expect(html).toContain('40 m');
+    expect(html).toMatch(/aria-label="Call a plumber/);
+    expect(html).toContain('aria-label="Channel chat"');
+    expect(html).toContain('aria-label="Save @rajan_plumber"');
+    expect(html).not.toMatch(/phone|\blat\b|\blng\b|address/i);
+  });
+  it('unrated workers say so instead of showing stars', () => {
+    expect(renderToStaticMarkup(<WorkerListCard p={{ ...worker, rating: null }} sector="Sector 4" saved onCall={() => {}} onChat={() => {}} onSave={() => {}} />)).toContain('not rated yet');
+  });
+  it('worker tile (reference screen 3) marks who is on the channel now', () => {
+    expect(renderToStaticMarkup(<WorkerTile p={worker} sub="2 jobs for you" online onPress={() => {}} />)).toContain('On the channel now');
+    expect(renderToStaticMarkup(<WorkerTile p={worker} sub="2 jobs for you" online={false} onPress={() => {}} />)).not.toContain('On the channel now');
+  });
+  it('calling screen (reference screen 1) lists who is called by distance band only', () => {
+    const html = renderToStaticMarkup(<Calling title="Calling 1 plumber near you" sub="Nearest first" people={[worker]} state="ringing" onCancel={() => {}} />);
+    expect(html).toContain('@rajan_plumber, 40 m away');
+    expect(html).toContain('aria-label="Cancel call"');
+    expect(html).not.toMatch(/\blat\b|\blng\b|phone|address/i);
   });
 });

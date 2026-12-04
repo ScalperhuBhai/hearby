@@ -9,13 +9,14 @@ import { Avatar, Button, ChannelTag, ErrorNote, T, useWide } from './ui';
 
 /** App shell — sidebar at 1024 px and wider, top bar + bottom tabs below (spec UI-1, UI-2). */
 
-interface NavItem { href: string; label: string; short: string; icon: IconName }
+interface NavItem { href: string; label: string; short: string; icon: IconName; phone?: boolean }
 const RESIDENT: NavItem[] = [
-  { href: '/tune', label: 'Overview', short: 'Overview', icon: 'radio' },
-  { href: '/call', label: 'Call the channel', short: 'Call', icon: 'megaphone' },
-  { href: '/range', label: 'Jobs done nearby', short: 'Nearby', icon: 'pin' },
-  { href: '/chat', label: 'Channel chat', short: 'Chat', icon: 'chat' },
-  { href: '/settings', label: 'Settings', short: 'Settings', icon: 'sliders' },
+  { href: '/tune', label: 'Overview', short: 'Overview', icon: 'radio', phone: true },
+  { href: '/workers', label: 'Workers', short: 'Workers', icon: 'users', phone: true },
+  { href: '/call', label: 'Call the channel', short: 'Call', icon: 'megaphone', phone: true },
+  { href: '/range', label: 'Jobs done nearby', short: 'Nearby', icon: 'pin', phone: false },
+  { href: '/chat', label: 'Channel chat', short: 'Chat', icon: 'chat', phone: true },
+  { href: '/settings', label: 'Settings', short: 'Settings', icon: 'sliders', phone: true },
 ];
 const WORKER: NavItem[] = [
   { href: '/offers', label: 'Offers', short: 'Offers', icon: 'inbox' },
@@ -193,7 +194,7 @@ function BottomTabs() {
   const router = useRouter();
   return (
     <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.hairline, paddingBottom: 4 }}>
-      {items.map((it) => {
+      {items.filter((it) => it.phone !== false).map((it) => {
         const on = path === it.href;
         return (
           <Pressable key={it.href} accessibilityRole="tab" accessibilityLabel={it.label} accessibilityState={{ selected: on }} onPress={() => router.push(it.href as never)}

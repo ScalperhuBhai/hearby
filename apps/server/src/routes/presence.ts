@@ -96,7 +96,7 @@ presenceRouter.get('/channel', requireAuth, async (req, res) => {
   const cells = [myGeohash, ...neighbours(myGeohash)];
   const placeholders = cells.map((_, i) => `$${i + 2}`).join(',');
 
-  const USER_COLS = `u.handle, u.role, u.trade, u.verified_jobs, u.report_frozen,
+  const USER_COLS = `u.handle, u.role, u.trade, u.verified_jobs, u.report_frozen, u.rating_sum, u.rating_count,
             (SELECT COUNT(*) FROM booking b WHERE b.worker_id = u.id
                AND b.state IN ('done','rated')) AS jobs_done`;
   const { rows: presRows } = await pool.query(
@@ -163,6 +163,8 @@ presenceRouter.get('/channel', requireAuth, async (req, res) => {
       trustLevel: row['report_frozen'] ? 'new' : vj >= 10 ? 'trusted' : vj >= 1 ? 'building' : 'new',
       radioConfirmed: !!r,
       radioLevel: r ? r.level : null,
+      // Average stars from present-verified ratings, one decimal; null until rated
+      rating: Number(row['rating_count'] ?? 0) > 0 ? Math.round((Number(row['rating_sum']) / Number(row['rating_count'])) * 10) / 10 : null,
       // No lat, lng, phone, score or radio ids
     };
   });

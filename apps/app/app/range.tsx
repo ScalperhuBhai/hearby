@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { PRICE_BANDS, calcCommission, toPaise, type Trade } from '@hearby/shared';
 import { Avatar, Badge, Button, Empty, ErrorNote, Field, Grid, ListRow, Page, Panel, PrimaryButton, Segmented, StatCard, StatRow, T, TradeTile } from '../src/components/ui';
+import { Calling } from '../src/components/Calling';
 import { api } from '../src/lib/api';
 import { getLocation } from '../src/lib/location';
 import { bandTile, rupees, trustLabel } from '../src/lib/format';
@@ -67,11 +68,10 @@ export default function JobsDoneNearby() {
 
   if (sent && wait.waiting) {
     return (
-      <Page title="Calling workers who know your area" context={`${trade} · out of range · ${rupees(price)}`}
-        actions={<Button title="Cancel call" variant="danger" icon="x" onPress={() => { wait.stop(); setSent(false); }} />}>
-        <Panel title="Waiting for an answer" action={<Badge tone="accent">Ringing</Badge>}>
-          <T tone="secondary">Your call goes to {trade}s who have finished jobs near you, up to about 150 m away. The first to accept gets it at {rupees(price)}; you will see them here straight away.</T>
-        </Panel>
+      <Page key="calling" title="Calling workers who know your area" context={`${trade} · out of range · ${rupees(price)}`}>
+        <Calling state="ringing" people={workers} onCancel={() => { wait.stop(); setSent(false); }}
+          title={`Calling ${trade}s who worked near you`}
+          sub={`Up to about 150 m away. The first to accept gets it at ${rupees(price)}`} />
       </Page>
     );
   }

@@ -60,6 +60,11 @@ describe('private demo neighbourhood', () => {
     expect(rajan.jobs).toBe(15);
     expect(rajan.verifiedJobs).toBe(15);
     expect(rajan.trustLevel).toBe('trusted');
+    expect(rajan.rating).toBeGreaterThanOrEqual(1);                // average of the seeded ratings, one decimal
+    expect(rajan.rating).toBeLessThanOrEqual(5);
+    expect(rajan.rating * 10).toBeCloseTo(Math.round(rajan.rating * 10), 6);
+    const neighbour = ch.people.find((p: { role: string }) => p.role === 'resident');
+    expect(neighbour.rating).toBeNull();
   });
 
   test('a job in one sandbox is never offered to the other sandbox\'s worker', async () => {

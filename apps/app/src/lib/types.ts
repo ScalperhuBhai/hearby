@@ -9,6 +9,8 @@ export interface ChannelPerson {
   jobs: number; verifiedJobs: number; trustLevel: string;
   /** RadioPrint matched this person's radio sky (Android phones). */
   radioConfirmed?: boolean; radioLevel?: 'building' | 'street' | null;
+  /** Average present-verified stars (one decimal), null until rated. */
+  rating?: number | null;
 }
 export interface ChannelInfo { geohash7: string; memberCount: number; signalLevel: SignalLevel; people: ChannelPerson[] }
 

@@ -73,7 +73,7 @@ export default function Overview() {
               <Button title="Open booking" icon="chevron" full onPress={() => router.push(`/booking/${active.id}` as never)} />
             </Panel>
           )}
-          <Panel title="Who can come now" meta="within 50 m">
+          <Panel title="Who can come now" meta="within 50 m" action={<Button size="sm" variant="ghost" title="All workers" icon="users" onPress={() => router.push('/workers' as never)} />}>
             <View>
               {trades.map((x, i) => (
                 <ListRow key={x.t} last={i === trades.length - 1} label={`Call a ${x.t}. ${x.n} in range`}

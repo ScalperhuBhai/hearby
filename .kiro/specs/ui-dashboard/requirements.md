@@ -45,3 +45,17 @@ header, stat cards and panels. Platform: **web only** (owner decision 3 Dec). Id
 - **UI-17** Every interactive element keeps an accessible name; the journey labels used by the judge test stay
   (`Enter as demo resident`, `Call the channel`, `Send your call to the channel`, `Accept`, `On my way`, `I've arrived`,
   `Confirm arrival`, `Mark done`, `Confirm done and rate`, `Earnings`).
+
+## Workers and calling (owner reference schearby1.PNG, 4 Dec)
+The owner's reference is a 3-screen phone kit: a full-colour "searching nearby" screen, a tabbed list of profile cards
+with three actions, and a tabbed grid. Hearby keeps the patterns and drops the photos (no faces are ever shown).
+- **UI-18** After Send, the call shall show a full-colour (accent) panel with a centre button, rings and the workers being
+  called placed by distance band, a live state and Cancel; on desktop the list of who hears the call sits beside it.
+- **UI-19** Workers (`/workers`, "Near you") shall list workers on the channel as cards (initials portrait in the trade
+  colour, handle, trade, sector, distance band, jobs done, present-verified, rating or "not rated yet") with three
+  actions: Call (opens Call the channel for that trade), Channel chat, Save. Tabs: Nearest / Most trusted / Top rated;
+  trade filter.
+- **UI-20** "My workers" shall show a grid with tabs Worked for you (from your finished bookings) / Saved / On the channel
+  now; a dot marks who is on the channel now.
+- **UI-21** Phone tabs shall be Overview · Workers · Call · Chat · Settings; the desktop sidebar adds Jobs done nearby.
+- **UI-22** `/v1/channel` people shall include `rating` (average present-verified stars, one decimal, null until rated).

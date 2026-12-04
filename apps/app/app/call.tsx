@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { PRICE_BANDS, type Trade } from '@hearby/shared';
 import { Avatar, Badge, Button, Empty, ErrorNote, Field, Grid, Page, Panel, PrimaryButton, Segmented, T, TradeTile } from '../src/components/ui';
 import { Icon } from '../src/components/Icon';
+import { Calling } from '../src/components/Calling';
 import { api } from '../src/lib/api';
 import { bandTile, etaMinutes, isInRange, rupees, trustLabel } from '../src/lib/format';
 import { useAwaitBooking } from '../src/lib/useAwaitBooking';
@@ -49,32 +50,33 @@ export default function Call() {
   };
 
   if (sent && (wait.waiting || wait.expired)) {
+    const cancel = () => { wait.stop(); setSent(false); };
     return (
-      <Page title={wait.expired ? 'No answer yet' : 'Calling the channel'} context={wait.expired ? 'Nobody accepted in time' : `${trade} · “${problem.trim()}”`}
-        actions={<Button title="Cancel call" variant="danger" icon="x" onPress={() => { wait.stop(); setSent(false); }} />}>
+      <Page key="calling" title="Calling the channel" context={`${trade} · “${problem.trim()}”`}>
         <Grid cols={[3, 2]}>
-          <Panel title="Who hears your call" meta={`${inRange.length} ${trade}${inRange.length === 1 ? '' : 's'} within 50 m`}>
-            <View accessibilityLiveRegion="polite" style={{ gap: 4 }}>
+          <Calling state={wait.expired ? 'quiet' : 'ringing'} people={inRange} onCancel={cancel}
+            title={wait.expired ? 'No answer yet' : `Calling ${inRange.length} ${trade}${inRange.length === 1 ? '' : 's'} near you`}
+            sub={wait.expired ? 'Nobody accepted in time. Try workers who did this job nearby' : 'Nearest first. The first to accept is on the way, and you see them here'} />
+          <View style={{ gap: 16 }}>
+            <Panel title="Who hears your call" meta={`${inRange.length} within 50 m`}>
               {inRange.map((w, i) => (
-                <View key={w.handle} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderBottomWidth: i === inRange.length - 1 ? 0 : 1, borderBottomColor: colors.hairline }}>
+                <View key={w.handle} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, borderBottomWidth: i === inRange.length - 1 ? 0 : 1, borderBottomColor: colors.hairline }}>
                   <Avatar handle={w.handle} />
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <T weight={500}>@{w.handle}</T>
-                    <T size={12} tone="muted">{trustLabel(w.jobs, w.verifiedJobs, w.trustLevel)}</T>
+                    <T size={12} tone="muted" numberOfLines={1}>{trustLabel(w.jobs, w.verifiedJobs, w.trustLevel)}</T>
                   </View>
-                  <T mono size={13}>{bandTile(w.distanceBand)}</T>
                   <Badge tone={wait.expired ? 'neutral' : 'accent'}>{wait.expired ? 'No reply' : 'Ringing'}</Badge>
                 </View>
               ))}
-            </View>
-            <T size={13} tone="secondary">{wait.expired ? 'Still quiet. Try workers who have done jobs nearby, at the out-of-range price.' : 'Nearest first. The first worker to accept gets the job and you see them here straight away.'}</T>
-          </Panel>
-          <Panel title="Your call">
-            <Row k="Trade" v={trade} />
-            <Row k="Problem" v={problem.trim()} />
-            <Row k="Price band" v={`${rupees(band.minPaise)}–${rupees(band.maxPaise)}`} mono />
-            {(wait.slow || wait.expired) && <Button title="Jobs done nearby" icon="pin" full onPress={() => router.push({ pathname: '/range', params: { trade, problem } } as never)} />}
-          </Panel>
+            </Panel>
+            <Panel title="Your call">
+              <Row k="Trade" v={trade} />
+              <Row k="Problem" v={problem.trim()} />
+              <Row k="Price band" v={`${rupees(band.minPaise)}–${rupees(band.maxPaise)}`} mono />
+              {(wait.slow || wait.expired) && <Button title="Jobs done nearby" icon="pin" full onPress={() => router.push({ pathname: '/range', params: { trade, problem } } as never)} />}
+            </Panel>
+          </View>
         </Grid>
       </Page>
     );
