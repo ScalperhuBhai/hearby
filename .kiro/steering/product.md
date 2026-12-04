@@ -14,8 +14,8 @@ Hearby brings back **the local channel**, rebuilt with today's tech:
 
 | Old CB radio | Hearby |
 |---|---|
-| Range set by antenna and luck | Bluetooth LE finds phones within ~50 m; GPS backs it up |
-| Anyone could listen in | Rotating encrypted IDs; you see "a verified plumber, 40 m away", never a phone number |
+| Range set by antenna and luck | Your location puts you on a channel with everyone within ~50 m (radio matching on Android is designed, not built; the entry is web only) |
+| Anyone could listen in | You see "@rajan_plumber, 40 m away" and a trust line, never a phone number or an address; neighbours show as anonymous "?" |
 | A "handle" like *Rubber Duck* | A handle plus a verified badge and ratings |
 | "Breaker breaker, anyone near Sector 9?" | **Call the channel**: post a quick job to everyone on your channel |
 | No memory | **The demand map** remembers who helped where, so it works even when nobody is in radio range |

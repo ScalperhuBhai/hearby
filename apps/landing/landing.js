@@ -1,4 +1,4 @@
-// Hearby landing: the only script. Lets visitors pause the decorative motion.
+// Hearby landing: the only script. Pauses the floating art if a pause button exists (reduced motion stops it anyway).
 (function () {
   var btn = document.getElementById('pause');
   if (!btn) return;

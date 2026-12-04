@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hearby: the local channel is back</title>
 <meta name="description" content="Hearby finds the nearest trusted plumber, electrician or carpenter within 50 metres of your door and gets them to you in minutes.">
-<meta name="theme-color" content="#ebebe9">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f0f0f'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ff4a1c'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1F4BFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231F4BFF'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23B2FA0A'/%3E%3C/svg%3E">
+<link rel="preload" href="app/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="landing.css">
 </head>
 <body>
@@ -14,7 +15,7 @@
 
 <header class="top">
   <div class="wrap bar">
-    <a class="logo" href="#top" aria-label="Hearby home"><span class="dot" aria-hidden="true"></span>hearby</a>
+    <a class="logo" href="#top" aria-label="Hearby home">hear<span>by</span></a>
     <nav id="nav" aria-label="Main">
       <a href="#how">How it works</a>
       <a href="#workers">For workers</a>
@@ -27,27 +28,23 @@
 
 <main id="main">
 <section class="hero" id="top">
-  <div class="wrap">
-    <p class="eyebrow">Resurrection · the CB channel, rebuilt</p>
-    <h1>Hearby finds the nearest trusted plumber, electrician or carpenter within <em>50&nbsp;metres</em> of your door.</h1>
-    <p class="lead">It gets them to you in minutes. Tap leaking at 9&nbsp;pm? The plumber who fixed the flat upstairs is 40&nbsp;m away. You just don't know it.</p>
-    <p class="cta"><a class="btn" href="app/">Open the app</a> <a class="link" href="#how">See how it works</a></p>
-  </div>
-
-  <div class="stage" role="group" aria-label="Decorative ring of tiles that slowly rotates: CH 09, 40 m, 2 min and trade glyphs">
-    <div class="cyl" id="cyl" aria-hidden="true">
-      <div class="tile t-or"><small>Channel</small><b>CH 09</b></div>
-      <div class="tile t-dk"><small>Plumber</small><b>40 m</b></div>
-      <div class="tile t-mi"><small>ETA</small><b>2 min</b></div>
-      <div class="tile t-wh"><small>Trade</small><b>🔧</b></div>
-      <div class="tile t-bl"><small>On channel</small><b>7</b></div>
-      <div class="tile t-wh"><small>Trade</small><b>⚡</b></div>
-      <div class="tile t-dk"><small>Sector</small><b>S 9</b></div>
-      <div class="tile t-mi"><small>Workers</small><b>2</b></div>
-      <div class="tile t-wh"><small>Trade</small><b>🪚</b></div>
-      <div class="tile t-or"><small>Range</small><b>50 m</b></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Resurrection · the CB channel, rebuilt</p>
+      <h1>The nearest trusted plumber, electrician or carpenter, within <em>50&nbsp;metres</em> of your door</h1>
+      <p class="lead">Tap leaking at 9&nbsp;pm? The plumber who fixed the flat upstairs is 40&nbsp;m away. You just don't know it. Hearby puts you both on the same local channel.</p>
+      <p class="cta"><a class="btn" href="app/">Get me in</a> <a class="link" href="#how">See how it works</a></p>
+      <p class="fine">Free demo, no sign-up: you get your own private street with 12 neighbours and 6 workers.</p>
     </div>
-    <button type="button" class="pause" id="pause" aria-pressed="false">Pause motion</button>
+    <div class="hero-art" role="img" aria-label="Illustration: a neighbourhood seen from above, with a tap, a light bulb and a hammer floating over it, and stickers reading Nearest plumber 1 min and 6 workers within 50 m">
+      <img class="planet" src="app/art/street.webp" alt="" width="900" height="900">
+      <img class="obj o1 float" src="app/art/tap.webp" alt="">
+      <img class="obj o2 float" src="app/art/bulb.webp" alt="">
+      <img class="obj o3 float" src="app/art/hammer.webp" alt="">
+      <span class="sticker s1">NEAREST · PLUMBER · 1 MIN</span>
+      <span class="sticker s2"><b>6</b> WORKERS · 50 M</span>
+      <span class="bubble b1">RP</span>
+    </div>
   </div>
 </section>
 
@@ -67,12 +64,13 @@
         </ul>
       </article>
       <article class="card now" aria-labelledby="now-h">
+        <img class="corner" src="app/art/radio.webp" alt="">
         <h3 id="now-h">Now: Hearby</h3>
         <ul>
-          <li>Bluetooth Low Energy finds phones within about 50 m; GPS backs it up</li>
-          <li>Rotating IDs: you see "a plumber, 40 m away", never a phone number</li>
-          <li>A handle plus a verified badge and ratings</li>
-          <li><b>Call the channel</b>: post a quick job to everyone on it</li>
+          <li>Your location puts you on a channel with everyone within about 50 m</li>
+          <li>You see "@rajan_plumber, 40 m away", never a phone number or an address</li>
+          <li>A handle plus present-verified jobs and ratings</li>
+          <li><b>Call the channel</b>: post a quick job to every worker on it, nearest first</li>
           <li>The demand map remembers who helped where</li>
         </ul>
       </article>
@@ -84,10 +82,10 @@
   <div class="wrap">
     <h2>How it works</h2>
     <ol class="steps">
-      <li class="card"><span class="num" aria-hidden="true">1</span><h3>Tune in</h3><p>Open the app and you are on your local channel: everyone within 50 m. See how many neighbours and workers are on it, with a signal meter.</p></li>
-      <li class="card"><span class="num" aria-hidden="true">2</span><h3>Call the channel</h3><p>Pick plumber, electrician or carpenter, say "kitchen tap leaking", choose now or a time.</p></li>
-      <li class="card"><span class="num" aria-hidden="true">3</span><h3>Nearest answers</h3><p>Offers go out nearest first. A worker taps Accept and shows an ETA, like "2 min walk".</p></li>
-      <li class="card"><span class="num" aria-hidden="true">4</span><h3>Book, pay, rate</h3><p>An upfront price band, then on the way, arrived, done. Rate the worker; commission is recorded.</p></li>
+      <li class="card"><img src="app/art/antenna.webp" alt=""><span class="num" aria-hidden="true">1</span><h3>Tune in</h3><p>Open the app and you see your channel as a map: you in the middle, the workers and neighbours within 50 m around you.</p></li>
+      <li class="card"><img src="app/art/radio.webp" alt=""><span class="num" aria-hidden="true">2</span><h3>Call the channel</h3><p>Pick plumber, electrician or carpenter, say "kitchen tap leaking", choose now or later. You see the upfront price band.</p></li>
+      <li class="card"><img src="app/art/scooter.webp" alt=""><span class="num" aria-hidden="true">3</span><h3>Nearest answers</h3><p>Workers hear it nearest first. The first to accept is on the way, with an ETA like "2 min walk".</p></li>
+      <li class="card"><img src="app/art/star.webp" alt=""><span class="num" aria-hidden="true">4</span><h3>Prove, pay, rate</h3><p>At the door the worker types your 4-digit arrival code, so the visit is present-verified. Pay cash or UPI, then rate.</p></li>
     </ol>
   </div>
 </section>
@@ -97,17 +95,18 @@
     <h2>Residents and workers</h2>
     <div class="cols2">
       <article class="card res" aria-labelledby="res-h">
+        <img class="corner" src="app/art/house.webp" alt="">
         <h3 id="res-h">For residents</h3>
         <p class="big">2 min</p>
-        <p>A flat, a house, a small shop. Something broke now. You want someone close, known to neighbours, and fast. Chat with your channel, lend a ladder, ask "who's a good AC guy?".</p>
+        <p>A flat, a house, a small shop. Something broke now. You want someone close, known to neighbours, and fast. Chat with your channel, save the workers you like, see who already worked for you.</p>
       </article>
       <article class="card wrk" id="workers" aria-labelledby="wrk-h">
+        <img class="corner" src="app/art/toolbox.webp" alt="">
         <h3 id="wrk-h">For workers</h3>
         <p class="big">40 m</p>
-        <p>Plumbers, electricians and carpenters who live or work nearby. Jobs within walking distance, between your existing jobs, with no lead fees.</p>
+        <p>Plumbers, electricians and carpenters who live or work nearby. Jobs within walking distance, between your existing jobs, with no lead fees. Every proven visit builds your trust level.</p>
       </article>
     </div>
-    <div class="ribbon" aria-hidden="true"><span>CH 09 · Sector 9 · 7 neighbours · 2 workers · 50 m · CH 09 · Sector 9 · 7 neighbours · 2 workers · 50 m ·</span></div>
   </div>
 </section>
 
@@ -115,23 +114,22 @@
   <div class="wrap">
     <h2>Privacy by design</h2>
     <ul class="cols3 plain">
-      <li class="card"><h3>No phone numbers</h3><p>Nobody sees a number or an exact address before a booking is accepted.</p></li>
-      <li class="card"><h3>Rounded locations</h3><p>Distance bands, not coordinates. Locations are rounded to about 50 m.</p></li>
-      <li class="card"><h3>Rotating IDs</h3><p>Nearby discovery uses rotating encrypted IDs, so nobody can follow a phone around.</p></li>
+      <li class="card"><h3>No phone numbers</h3><p>Nobody sees a number or an exact address. A worker gets your spot only after accepting your call.</p></li>
+      <li class="card"><h3>Distance bands</h3><p>Neighbours see "40 m away", never coordinates. Positions on the map are decorative, so nobody can be located from it.</p></li>
+      <li class="card"><h3>Anonymous neighbours</h3><p>Neighbours who aren't working show as "?" on the map. The demand map only shows blocks with 3 or more finished jobs.</p></li>
     </ul>
   </div>
 </section>
 
 <section class="sec" id="demand">
   <div class="wrap">
-    <h2>Nobody in range? The demand map.</h2>
-    <p class="sub">If no worker of that trade is on your channel, Hearby shows who did this job nearby before: "a plumber did 3 jobs 120 m from here this month". Cells only appear once at least 3 jobs sit behind them. You can book at an out-of-range price.</p>
-    <div class="strip" tabindex="0" role="group" aria-label="Example demand map cells (illustration)">
-      <div class="cell"><small>Plumber</small><b>3 jobs</b><span>120 m</span></div>
-      <div class="cell"><small>Electrician</small><b>5 jobs</b><span>210 m</span></div>
-      <div class="cell"><small>Carpenter</small><b>3 jobs</b><span>340 m</span></div>
-      <div class="cell"><small>Plumber</small><b>8 jobs</b><span>410 m</span></div>
-      <div class="cell"><small>Electrician</small><b>4 jobs</b><span>480 m</span></div>
+    <h2>Nobody in range? The demand map</h2>
+    <p class="sub">If no worker of that trade is on your channel, Hearby shows where neighbours already got this job done: "a plumber did 3 jobs near here". Blocks only appear once at least 3 jobs sit behind them. You can book at an out-of-range price.</p>
+    <div class="strip" tabindex="0" role="group" aria-label="Example demand map blocks (illustration)">
+      <div class="cell"><img src="app/art/tap.webp" alt=""><small>Plumber</small><b>3 jobs</b><span>last 2 days ago</span></div>
+      <div class="cell"><img src="app/art/bulb.webp" alt=""><small>Electrician</small><b>5 jobs</b><span>last yesterday</span></div>
+      <div class="cell"><img src="app/art/hammer.webp" alt=""><small>Carpenter</small><b>3 jobs</b><span>last 6 days ago</span></div>
+      <div class="cell"><img src="app/art/tap.webp" alt=""><small>Plumber</small><b>8 jobs</b><span>last today</span></div>
     </div>
   </div>
 </section>
@@ -141,10 +139,10 @@
     <h2>Business model <span class="tag">proposed</span></h2>
     <div class="cols3">
       <article class="card"><p class="big">10%</p><h3>In-range booking</h3><p>The worker is close, so it is cheap to serve.</p></article>
-      <article class="card"><p class="big">15%</p><h3>Out-of-range booking</h3><p>Plus an out-of-range fee for the resident, who pays for reach.</p></article>
+      <article class="card"><p class="big">15%</p><h3>Out-of-range booking</h3><p>The resident pays for reach; the worker walks further.</p></article>
       <article class="card"><p class="big">Later</p><h3>Featured worker</h3><p>A monthly fee to be shown first on a channel. Planned, not built.</p></article>
     </div>
-    <p class="note">These rates are proposals for the demo, not market claims. Real UPI payments, worker ID verification, iOS, more trades, push notifications, scheduled jobs and disputes are planned, not built.</p>
+    <p class="note">These rates are proposals for the demo, not market claims. Real UPI payments, worker ID verification, phone apps, more trades, push notifications and disputes are planned, not built.</p>
   </div>
 </section>
 
@@ -152,10 +150,10 @@
   <div class="wrap">
     <h2>Built with Kiro</h2>
     <ul class="cols4 plain">
-      <li class="card"><h3>Specs</h3><p>Requirements in EARS form, a design, and a task list drive the build.</p></li>
-      <li class="card"><h3>Hooks</h3><p>Tests on save, a secret scan and a rules check when an agent stops.</p></li>
-      <li class="card"><h3>Steering</h3><p>Product, tech, design and contest rules are always in context.</p></li>
-      <li class="card"><h3>Property tests</h3><p>fast-check covers commission maths, geohash and the booking state machine.</p></li>
+      <li class="card"><h3>Specs</h3><p>Requirements in EARS form, a design and a task list for every feature, from the core to this page.</p></li>
+      <li class="card"><h3>Hooks</h3><p>Tests on save, a secret scan and a rules check when an agent stops, a README sync after tasks.</p></li>
+      <li class="card"><h3>Steering</h3><p>Product, tech, structure, design and the contest rules are always in context.</p></li>
+      <li class="card"><h3>Property tests</h3><p>fast-check covers commission maths, geohash, the booking state machine and the demand privacy floor.</p></li>
     </ul>
   </div>
 </section>
@@ -163,18 +161,19 @@
 <section class="sec" id="faq">
   <div class="wrap narrow">
     <h2>FAQ</h2>
-    <details><summary>Is it live?</summary><p>The web app is the demo. Open it and use the demo neighbourhood to run a whole booking on your own. Real Bluetooth discovery needs the Android build.</p></details>
-    <details><summary>Can neighbours see where I live?</summary><p>No. Others see a distance band and a handle. Phone numbers and exact addresses are never shown before a booking is accepted.</p></details>
+    <details><summary>Is it live?</summary><p>Yes. Open the app and press Get me in: you land in your own private demo street and can run a whole booking, playing the resident and the worker in two tabs.</p></details>
+    <details><summary>How does it know who is near?</summary><p>From your browser's location, rounded to a channel of about 50 m. Matching nearby Wi-Fi and Bluetooth to confirm neighbours indoors is designed for Android phones but not built yet.</p></details>
+    <details><summary>Can neighbours see where I live?</summary><p>No. Others see a distance band and a handle. Phone numbers and exact addresses are never shown, and a worker gets your spot only after accepting.</p></details>
     <details><summary>Do payments work?</summary><p>Not yet. The demo records a payment as cash or UPI paid to the worker and records the commission. Real UPI is planned.</p></details>
-    <details><summary>What if nobody is nearby?</summary><p>The demand map shows who did similar jobs near you, and you can book them at an out-of-range price.</p></details>
-    <details><summary>Is the code open?</summary><p>Yes, MIT licensed, all new code, no pre-existing code.</p></details>
+    <details><summary>What if nobody is nearby?</summary><p>The demand map shows where neighbours got the same job done, and you can book a worker who knows the area at an out-of-range price.</p></details>
+    <details><summary>Is the code open?</summary><p>Yes, MIT licensed and all new code. The art was rendered for Hearby with an open image model; the fonts are Geist (OFL).</p></details>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap foot">
-    <p><span class="dot" aria-hidden="true"></span> <b>hearby</b> · the local channel is back</p>
+    <p class="logo small">hear<span>by</span> <i>· the local channel is back</i></p>
     <p>MIT licence · <a href="https://github.com/ScalperhuBhai/hearby">github.com/ScalperhuBhai/hearby</a> · Built for Kiroween 2026</p>
   </div>
 </footer>
