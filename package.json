@@ -11,7 +11,7 @@
     "test": "npm run test --workspaces --if-present",
     "build": "node scripts/build.mjs",
     "build:workspaces": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build -w @hearby/shared && npm run typecheck --workspaces --if-present",
     "start": "npm run start -w @hearby/server",
     "seed": "npm run seed -w @hearby/server",
     "demo": "npm run seed -w @hearby/server && npm run start -w @hearby/server",
