@@ -35,22 +35,25 @@ export function T({ children, size = 14, tone = 'primary', weight = 400, mono, s
 }
 
 /** Page: header (title, context, actions) + body. Scrolls; content capped at 1440. */
-export function Page({ title, context, actions, children, eyebrow }: {
+export function Page({ title, context, actions, children, eyebrow, hideHeader, accent }: {
   title: string; context?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode; eyebrow?: React.ReactNode;
+  /** Keep the title for screen readers only (the page draws its own header, e.g. the overview map). */ hideHeader?: boolean;
+  /** Second part of the title, in electric blue (reference style: "Greenpoint, NYC"). */ accent?: string;
 }) {
   const wide = useWide();
   const pad = wide ? 32 : 16;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.page }} contentContainerStyle={{ flexGrow: 1 }}>
       <View style={{ width: '100%', maxWidth: 1440, padding: pad, paddingBottom: wide ? 48 : 96, gap: wide ? 24 : 16 }}>
+        {hideHeader ? <T role="header" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 }}>{title}</T> : (
         <View style={{ flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'flex-end' : 'stretch', justifyContent: 'space-between', gap: 16 }}>
           <View style={{ gap: 4, flexShrink: 1 }}>
             {eyebrow}
-            <T size={wide ? 28 : 24} weight={500} role="header">{title}</T>
+            <T size={wide ? 34 : 28} weight={800} role="header" style={{ fontStyle: 'italic', letterSpacing: wide ? -1 : -0.8 }}>{title}{accent ? <T size={wide ? 34 : 28} weight={800} style={{ fontStyle: 'italic', color: colors.blue }}> {accent}</T> : null}</T>
             {context != null && <T tone="secondary">{context}</T>}
           </View>
           {actions != null && <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>{actions}</View>}
-        </View>
+        </View>)}
         {children}
       </View>
     </ScrollView>
@@ -74,11 +77,11 @@ export function Panel({ title, meta, action, children, style, pad = 20, label, t
 }) {
   return (
     <View accessible={!!label} accessibilityLabel={label}
-      style={[{ backgroundColor: tint ?? colors.card, borderRadius: radius.panel, borderWidth: 1, borderColor: colors.hairline, padding: pad, gap: 16 }, web({ boxShadow: '0 1px 2px rgba(0,0,0,0.04)' }), style]}>
+      style={[{ backgroundColor: tint ?? colors.card, borderRadius: 22, borderWidth: 1.5, borderColor: 'rgba(15,14,14,0.14)', padding: pad, gap: 16 }, web({ boxShadow: '0 2px 0 rgba(15,14,14,0.06)' }), style]}>
       {(title != null || action != null) && (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 24 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexShrink: 1, flexWrap: 'wrap' }}>
-            {typeof title === 'string' ? <T size={15} weight={500}>{title}</T> : title}
+            {typeof title === 'string' ? <T size={17} weight={800} style={{ fontStyle: 'italic', letterSpacing: -0.3 }}>{title}</T> : title}
             {meta != null && (typeof meta === 'string' ? <T size={13} tone="muted">{meta}</T> : meta)}
           </View>
           {action}
@@ -95,12 +98,12 @@ export function StatCard({ label, value, context, tone = 'primary', mono = true,
   const wide = useWide();
   return (
     <View accessible accessibilityLabel={`${label}: ${typeof value === 'string' || typeof value === 'number' ? value : ''}${typeof context === 'string' ? `. ${context}` : ''}`}
-      style={[{ flex: 1, minWidth: wide ? 180 : 150, backgroundColor: colors.card, borderRadius: radius.card, borderWidth: 1, borderColor: colors.hairline, padding: wide ? 20 : 16, gap: 8 }, web({ boxShadow: '0 1px 2px rgba(0,0,0,0.04)' })]}>
+      style={[{ flex: 1, minWidth: wide ? 180 : 150, backgroundColor: colors.card, borderRadius: 22, borderWidth: 1.5, borderColor: 'rgba(15,14,14,0.14)', padding: wide ? 20 : 16, gap: 8 }, web({ boxShadow: '0 1px 2px rgba(0,0,0,0.04)' })]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {icon && <View style={{ width: 16 }}><Icon name={icon} color={colors.muted} /></View>}
         <T size={13} tone="secondary">{label}</T>
       </View>
-      <T size={wide ? 28 : 22} weight={500} mono={mono} tone={tone} numberOfLines={mono ? 1 : 2}>{value}</T>
+      <T size={wide ? 32 : 24} weight={800} tone={tone} numberOfLines={2} style={{ fontStyle: 'italic', letterSpacing: -0.6 }}>{value}</T>
       {context != null && (typeof context === 'string' ? <T size={13} tone="muted">{context}</T> : context)}
     </View>
   );
@@ -127,13 +130,13 @@ export function Button({ title, onPress, variant = 'secondary', icon, disabled, 
           : (hovered ? colors.raised : colors.card);
         return [{
           height: h, paddingHorizontal: size === 'sm' ? 12 : size === 'lg' ? 24 : 16, borderRadius: variant === 'primary' ? h / 2 : radius.control, flexDirection: 'row', alignItems: 'center', justifyContent: align === 'start' ? 'flex-start' : 'center', gap: 8,
-          backgroundColor: bg, borderWidth: variant === 'primary' || variant === 'ghost' ? 0 : 1,
-          borderColor: variant === 'danger' ? 'rgba(220,38,38,0.3)' : colors.hairlineStrong,
+          backgroundColor: bg, borderWidth: variant === 'ghost' ? 0 : variant === 'primary' ? 2 : 1,
+          borderColor: variant === 'danger' ? 'rgba(220,38,38,0.3)' : variant === 'primary' ? colors.ink : colors.hairlineStrong,
           opacity: disabled || busy ? 0.5 : 1, alignSelf: full ? 'stretch' : 'auto',
         } as ViewStyle, motion, pressed ? { transform: [{ scale: 0.98 }] } : null];
       }}>
       {icon && <Icon name={icon} size={16} color={fg} />}
-      <T size={size === 'lg' ? 16 : size === 'sm' ? 13 : 14} weight={variant === 'primary' ? 600 : 500} numberOfLines={1} style={{ color: fg }}>{busy ? 'Working…' : title}</T>
+      <T size={size === 'lg' ? 16 : size === 'sm' ? 13 : 14} weight={variant === 'primary' ? 800 : 500} numberOfLines={1} style={[{ color: fg }, variant === 'primary' ? { fontStyle: 'italic' } : null]}>{busy ? 'Working…' : title}</T>
     </Pressable>
   );
 }

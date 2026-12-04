@@ -72,3 +72,12 @@ with three actions, and a tabbed grid. Hearby keeps the patterns and drops the p
   accent text), Ink, Mist `#F2F4EE`, Stone `#5E605C`; electric blue `#1F4BFF` for bold panels (intro, calling).
 - **UI-26** Art is rendered on our own GPU with SDXL 1.0 and documented in `docs/ART.md`; buttons, cards and motion stay
   code. Floating stickers bob gently; all motion stops under reduced motion.
+
+## Overview map (4 Dec, owner reference uix.PNG)
+- **UI-27** The overview shall be a map (the street-map art) with you in the middle, a dashed 50 m ring, workers as
+  bubbles (initials, trade object, "NAME · N MINS"; the nearest one larger with a "NEAREST · TRADE" label), neighbours
+  as anonymous "?" squares, and the channel's numbers on the map: channel and sector title, people on the channel and
+  signal, workers within 50 m, an open booking. One blue "Call N workers" button. Nobody overlaps: people are placed on
+  their distance ring, nearest first, each in the free spot farthest from the others; positions are decorative.
+- **UI-28** Headings, panel titles and figures use bold italic display type; primary buttons are lime with an ink
+  outline; the active sidebar row is electric blue.

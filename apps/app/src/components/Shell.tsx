@@ -55,7 +55,7 @@ function useNav() {
 
 function Wordmark() {
   return (
-    <T size={18} weight={800} label="Hearby" style={{ letterSpacing: -0.4 }}>hear<T size={18} weight={800} style={{ backgroundColor: colors.accent, color: colors.onAccent, paddingHorizontal: 3, borderRadius: 4 }}>by</T></T>
+    <T size={19} weight={800} label="Hearby" style={{ letterSpacing: -0.4, fontStyle: 'italic' }}>hear<T size={18} weight={800} style={{ backgroundColor: colors.accent, color: colors.onAccent, paddingHorizontal: 3, borderRadius: 4 }}>by</T></T>
   );
 }
 
@@ -83,11 +83,11 @@ function NavLink({ item, active, onGo }: { item: NavItem; active: boolean; onGo:
       {...({ 'aria-current': active ? 'page' : undefined } as object)}
       onPress={onGo}
       style={(st) => [{ height: 36, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, borderRadius: radius.control,
-        backgroundColor: active ? colors.ink : (st as { hovered?: boolean }).hovered ? colors.raised : 'transparent',
-        borderWidth: 1, borderColor: active ? colors.ink : 'transparent' } as ViewStyle, motion,
+        backgroundColor: active ? colors.blue : (st as { hovered?: boolean }).hovered ? colors.raised : 'transparent',
+        borderWidth: 1, borderColor: active ? colors.blue : 'transparent' } as ViewStyle, motion,
         active ? ({ boxShadow: '0 1px 2px rgba(0,0,0,0.05)' } as unknown as ViewStyle) : null]}>
       <View style={{ width: 18, alignItems: 'center' }}><Icon name={item.icon} size={16} color={active ? colors.accent : colors.muted} /></View>
-      <T size={14} weight={active ? 600 : 400} tone={active ? 'white' : 'secondary'}>{item.label}</T>
+      <T size={14} weight={active ? 800 : 400} tone={active ? 'white' : 'secondary'} style={active ? { fontStyle: 'italic' } : undefined}>{item.label}</T>
     </Pressable>
   );
 }

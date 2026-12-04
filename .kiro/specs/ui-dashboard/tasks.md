@@ -22,3 +22,5 @@ Refs: UI-1, UI-2, UI-17. **Status:** [x] Done
 Refs: UI-18–UI-22. **Status:** [x] Done
 ## T-UI11 — Auto demo on /app (UI-23), intro (UI-24), palette (UI-25), GPU art (UI-26)
 Refs: UI-23–UI-26. **Status:** [x] Done
+## T-UI12 — Overview map (UI-27) and display-type pass (UI-28)
+Refs: UI-27, UI-28. **Status:** [x] Done

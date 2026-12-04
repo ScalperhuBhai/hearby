@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Badge, Button, ErrorNote, Grid, ListRow, Page, Panel, PrimaryButton, StatCard, StatRow, T, TradeTile } from '../src/components/ui';
-import { Radar } from '../src/components/Radar';
+import { Badge, Button, ErrorNote, Grid, ListRow, Page, Panel, T, TradeTile } from '../src/components/ui';
+import { ChannelMap } from '../src/components/ChannelMap';
 import { PeopleTable } from '../src/components/PeopleTable';
 import { Icon } from '../src/components/Icon';
 import { useSession } from '../src/state/session';
 import { api } from '../src/lib/api';
-import { bandTile, channelLabel, etaMinutes, isInRange, rupees } from '../src/lib/format';
+import { channelLabel, isInRange, rupees } from '../src/lib/format';
 import { colors } from '../src/theme';
 
 interface BookingRow { id: string; state: string; trade: string; description: string; pricePaise: number; acceptedAt: string | null; workerHandle: string }
@@ -35,31 +35,18 @@ export default function Overview() {
   const people = channel?.people ?? [];
   const workers = people.filter((p) => p.role === 'worker' || p.role === 'both');
   const inRange = workers.filter((p) => isInRange(p.distanceBand));
-  const nearest = [...workers].sort((a, b) => etaMinutes(a.distanceBand) - etaMinutes(b.distanceBand))[0];
   const active = bookings?.find((b) => LIVE.includes(b.state)) ?? null;
   const trades = (['plumber', 'electrician', 'carpenter'] as const).map((t) => ({ t, n: inRange.filter((w) => w.trade === t).length }));
 
   return (
-    <Page
-      title={`${lbl.ch} · ${lbl.sector}`}
-      context={ready ? `Your channel: everyone within about 50 m of your door. ${channel?.memberCount ?? 0} on the channel right now` : 'Finding your channel…'}
-      actions={<>
-        <Button title="Jobs done nearby" icon="pin" onPress={() => router.push('/range' as never)} />
-        <PrimaryButton title="Call the channel" icon="megaphone" label="Call the channel: post a quick job to everyone nearby" onPress={() => router.push('/call' as never)} />
-      </>}>
+    <Page title={`${lbl.ch} · ${lbl.sector}`} hideHeader>
       <ErrorNote message={error} />
-      <StatRow>
-        <StatCard icon="users" label="On the channel" value={String(channel?.memberCount ?? 0)} context={`${people.length - workers.length} neighbours, ${workers.length} workers`} />
-        <StatCard icon="shield" label="Workers within 50 m" value={String(inRange.length)} context={trades.map((x) => `${x.n} ${x.t}${x.n === 1 ? '' : 's'}`).join(' · ')} />
-        <StatCard icon="clock" label="Nearest worker" value={nearest ? `~${etaMinutes(nearest.distanceBand)} min` : '—'} context={nearest ? `@${nearest.handle} · ${bandTile(nearest.distanceBand)}` : 'Nobody in range'} />
-        <StatCard icon="inbox" label="Your booking" mono={false} value={active ? STATE[active.state] ?? active.state : 'None open'}
-          context={active ? `${active.trade} · @${active.workerHandle}` : `${bookings?.filter((b) => b.state === 'rated').length ?? 0} finished`} />
-      </StatRow>
-
       <Grid cols={[3, 2]}>
-        <Panel title="Your channel" meta="live" action={<Badge dot={colors.positive}>{channel?.signalLevel === 'strong' ? 'Strong signal' : channel?.signalLevel === 'medium' ? 'Good signal' : channel?.signalLevel === 'low' ? 'Weak signal' : 'No signal'}</Badge>}>
-          <Radar people={people} />
-        </Panel>
+        <ChannelMap ch={lbl.ch} sector={lbl.sector} members={channel?.memberCount ?? 0} level={channel?.signalLevel ?? 'none'} people={people} tall
+          booking={active ? { label: `${active.trade} · ${STATE[active.state] ?? active.state}` } : null}
+          onOpenBooking={() => active && router.push(`/booking/${active.id}` as never)}
+          onCall={() => router.push('/call' as never)}
+          onWorker={(p) => router.push({ pathname: '/call', params: { trade: p.trade ?? 'plumber' } } as never)} />
         <View style={{ gap: 16 }}>
           {active && (
             <Panel title="In progress" label="Resume your booking" action={<Badge tone="accent">{STATE[active.state] ?? active.state}</Badge>}>
@@ -78,9 +65,9 @@ export default function Overview() {
               {trades.map((x, i) => (
                 <ListRow key={x.t} last={i === trades.length - 1} label={`Call a ${x.t}. ${x.n} in range`}
                   onPress={() => router.push({ pathname: '/call', params: { trade: x.t } } as never)}>
-                  <TradeTile trade={x.t} size={32} />
+                  <TradeTile trade={x.t} size={40} />
                   <View style={{ flex: 1 }}>
-                    <T weight={500}>{x.t[0]!.toUpperCase() + x.t.slice(1)}</T>
+                    <T weight={800} style={{ fontStyle: 'italic' }}>{x.t[0]!.toUpperCase() + x.t.slice(1)}</T>
                     <T size={12} tone="muted">{x.n ? `${x.n} in range` : 'None in range, see jobs done nearby'}</T>
                   </View>
                   <Icon name="chevron" color={colors.muted} />
@@ -88,7 +75,7 @@ export default function Overview() {
               ))}
             </View>
           </Panel>
-          <Panel title="Your bookings" meta={bookings ? String(bookings.length) : undefined}>
+          <Panel title="Your bookings" meta={bookings ? String(bookings.length) : undefined} action={<Button size="sm" variant="ghost" title="Jobs done nearby" icon="pin" onPress={() => router.push('/range' as never)} />}>
             {!bookings || bookings.length === 0 ? <T size={13} tone="muted">No bookings yet. Call the channel when something breaks</T> : (
               <View>
                 {bookings.slice(0, 4).map((b, i, arr) => (
