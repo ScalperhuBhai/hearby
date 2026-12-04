@@ -1,25 +1,32 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Text, View, type ViewStyle } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Big, Body, Card, ErrorNote, GhostButton, Label, PrimaryButton, Screen } from '../src/components/ui';
-import { SignalMeter } from '../src/components/radio';
-import { DemoPanel } from '../src/components/DemoPanel';
-import { tilt, useReducedMotion } from '../src/components/motion';
+import { Badge, Button, Empty, ErrorNote, Grid, ListRow, Page, Panel, PrimaryButton, StatCard, StatRow, T, TradeTile, useWide } from '../src/components/ui';
 import { api } from '../src/lib/api';
-import { channelLabel, etaMinutes, rupees } from '../src/lib/format';
-import { findActiveBooking } from '../src/lib/useAwaitBooking';
-import type { Offer } from '../src/lib/types';
+import { bandTile, channelLabel, etaMinutes, rupees } from '../src/lib/format';
+import type { Earnings, Offer } from '../src/lib/types';
 import { useSession } from '../src/state/session';
-import { colors, radius } from '../src/theme';
+import { colors } from '../src/theme';
+
+interface BookingRow { id: string; state: string; trade: string; description: string; pricePaise: number; acceptedAt: string | null }
+const LIVE = ['accepted', 'on_the_way', 'arrived', 'done'];
+const STATE: Record<string, string> = { accepted: 'Accepted', on_the_way: 'On the way', arrived: 'Arrived', done: 'Waiting for rating', rated: 'Paid', cancelled: 'Cancelled', expired: 'Expired' };
+
+function left(iso: string, now: number): string {
+  const s = Math.max(0, Math.floor((new Date(iso).getTime() - now) / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
 
 export default function Offers() {
   const { session, rt, ready, channel, role } = useSession();
   const router = useRouter();
-  const reduced = useReducedMotion();
-  const [offers, setOffers] = useState<Offer[]>([]);
-  const [active, setActive] = useState<{ id: string; state: string; trade: string } | null>(null);
+  const wide = useWide();
+  const [offers, setOffers] = useState<Offer[] | null>(null);
+  const [bookings, setBookings] = useState<BookingRow[]>([]);
+  const [earn, setEarn] = useState<Earnings | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [now, setNow] = useState(Date.now());
 
   const load = useCallback(async () => {
     if (!session) return;
@@ -28,11 +35,16 @@ export default function Offers() {
 
   useEffect(() => { if (!session) router.replace('/onboarding' as never); else if (role === 'resident') router.replace('/tune' as never); }, [session, role, router]);
   useEffect(() => {
-    if (!ready) return;
-    void load();
-    if (session) findActiveBooking(session.token).then(setActive);
+    if (!ready || !session) return;
+    const side = () => {
+      api<BookingRow[]>('/v1/bookings', { token: session.token }).then(setBookings).catch(() => {});
+      api<Earnings>('/v1/earnings', { token: session.token }).then(setEarn).catch(() => {});
+    };
+    void load(); side();
     const t = setInterval(() => { void load(); }, 4000);
-    return () => clearInterval(t);
+    const s = setInterval(side, 15000);
+    const c = setInterval(() => setNow(Date.now()), 1000);
+    return () => { clearInterval(t); clearInterval(s); clearInterval(c); };
   }, [ready, load, session]);
   useEffect(() => rt?.on((m) => { if (m.type === 'JOB_OFFERED') void load(); }), [rt, load]);
 
@@ -46,50 +58,73 @@ export default function Offers() {
   };
 
   const lbl = channel ? channelLabel(channel.geohash7) : { ch: 'CH --', sector: '' };
+  const list = [...(offers ?? [])].sort((a, b) => etaMinutes(a.distanceBand) - etaMinutes(b.distanceBand));
+  const active = bookings.find((b) => LIVE.includes(b.state));
+  const verified = earn?.verifiedJobs ?? 0;
+
   return (
-    <Screen dark>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <View>
-          <Label color={colors.mint}>You are on air</Label>
-          <Text style={{ color: colors.white, fontSize: 28, fontWeight: '900', letterSpacing: -1 }}>{lbl.ch} · {lbl.sector}</Text>
-        </View>
-        <SignalMeter level={channel?.signalLevel ?? 'none'} dark />
-      </View>
+    <Page title="Offers" context={`On air on ${lbl.ch}${lbl.sector ? ` · ${lbl.sector}` : ''}. Calls from neighbours appear here, nearest first`}>
+      <StatRow>
+        <StatCard icon="inbox" label="Offers waiting" value={offers ? String(list.length) : '…'} context={list[0] ? `Nearest ${bandTile(list[0].distanceBand)}` : 'Quiet right now'} tone={list.length ? 'accent' : 'primary'} />
+        <StatCard icon="wallet" label="Paid today" value={earn ? rupees(earn.today.payoutPaise) : '…'} context={earn ? `${earn.today.jobCount} job${earn.today.jobCount === 1 ? '' : 's'} · after commission` : ''} />
+        <StatCard icon="shield" label="Present-verified jobs" value={String(verified)} context={verified >= 10 ? 'Trusted' : `${10 - verified} more to reach trusted`} />
+        <StatCard icon="star" label="Rating" value={earn?.averageRating ?? '—'} context={earn ? `${earn.allTime.jobCount} jobs all time` : ''} />
+      </StatRow>
       <ErrorNote message={err} />
-      {active && (
-        <Card dark label="Resume your booking">
-          <Label color={colors.mint}>In progress</Label>
-          <Text style={{ color: colors.white, fontSize: 22, fontWeight: '800', marginVertical: 6 }}>{active.trade} · {active.state.replace(/_/g, ' ')}</Text>
-          <GhostButton title="Open booking" tone="light" onPress={() => router.push(`/booking/${active.id}` as never)} />
-        </Card>
-      )}
-      {offers.length === 0 ? (
-        <Card dark label="No offers right now">
-          <Big size={56} color={colors.mint}>Quiet</Big>
-          <Body color="#bbb">No jobs on your channel yet. Offers appear here the moment a neighbour calls, nearest worker first.</Body>
-        </Card>
-      ) : (
-        <View style={{ gap: 14, paddingVertical: 10 }} accessibilityLabel={`${offers.length} incoming job offers`}>
-          {offers.map((o, i) => (
-            <View key={o.id} accessible={false}
-              style={[{ marginLeft: reduced ? 0 : i * 10, backgroundColor: '#1a1a1a', borderRadius: radius.card, padding: 20, borderWidth: 1, borderColor: i === 0 ? colors.mint : '#2a2a2a', boxShadow: '0 30px 60px -20px rgba(0,0,0,0.6)' } as ViewStyle,
-                tilt(6, -8, reduced, -1 * (i % 2))]}>
-              <Label color={colors.mint}>{o.trade} · {o.distanceBand} away</Label>
-              <Text style={{ color: colors.white, fontSize: 22, fontWeight: '800', marginVertical: 8 }}>{o.description}</Text>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                <Big size={56} color={colors.white}>{o.distanceBand.replace('~', '')}</Big>
-                <Text style={{ color: '#bbb', fontSize: 14 }}>{rupees(o.priceMinPaise)}–{rupees(o.priceMaxPaise)}</Text>
-              </View>
-              <View style={{ marginTop: 14 }}>
-                {i === 0
-                  ? <PrimaryButton title="Accept" label={`Accept ${o.trade} job: ${o.description}`} busy={busy === o.id} onPress={() => accept(o)} />
-                  : <GhostButton title="Accept" tone="light" label={`Accept ${o.trade} job: ${o.description}`} disabled={busy !== null} onPress={() => accept(o)} />}
-              </View>
+      <Grid cols={[3, 2]}>
+        <Panel title="Incoming calls" meta={offers ? `${list.length}` : undefined} action={list.length ? <Badge tone="accent" dot={colors.orange}>Live</Badge> : undefined}>
+          {offers === null ? <T size={13} tone="muted">Listening…</T> : list.length === 0 ? (
+            <Empty icon="radio" title="Quiet on the channel">Offers appear here the moment a neighbour calls. The nearest worker hears it first</Empty>
+          ) : (
+            <View accessibilityLabel={`${list.length} incoming job offers`}>
+              {list.map((o, i) => (
+                <ListRow key={o.id} last={i === list.length - 1}>
+                  <TradeTile trade={o.trade} />
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                    <T weight={500} numberOfLines={2}>{o.description}</T>
+                    <T size={12} tone="muted">{o.trade} · <T mono size={12} tone="muted">{bandTile(o.distanceBand)}</T> away · ~{etaMinutes(o.distanceBand)} min walk</T>
+                  </View>
+                  {wide && (
+                    <View style={{ alignItems: 'flex-end', minWidth: 120 }}>
+                      <T mono size={13} weight={500}>{rupees(o.priceMinPaise)}–{rupees(o.priceMaxPaise)}</T>
+                      <T mono size={12} tone="muted">expires {left(o.expiresAt, now)}</T>
+                    </View>
+                  )}
+                  {i === 0
+                    ? <PrimaryButton title="Accept" label={`Accept ${o.trade} job: ${o.description}`} busy={busy === o.id} onPress={() => accept(o)} />
+                    : <Button title="Accept" label={`Accept ${o.trade} job: ${o.description}`} disabled={busy !== null} onPress={() => accept(o)} />}
+                </ListRow>
+              ))}
             </View>
-          ))}
+          )}
+        </Panel>
+        <View style={{ gap: 16 }}>
+          {active && (
+            <Panel title="Current job" label="Resume your booking" action={<Badge tone="accent">{STATE[active.state] ?? active.state}</Badge>}>
+              <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+                <TradeTile trade={active.trade} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <T weight={500} numberOfLines={1}>{active.description}</T>
+                  <T mono size={13} tone="muted">{rupees(active.pricePaise)}</T>
+                </View>
+              </View>
+              <Button title="Open booking" icon="chevron" full onPress={() => router.push(`/booking/${active.id}` as never)} />
+            </Panel>
+          )}
+          <Panel title="Recent jobs" meta={`${bookings.length}`}>
+            {bookings.length === 0 ? <T size={13} tone="muted">Your finished jobs show here</T> : bookings.slice(0, 5).map((b, i, arr) => (
+              <ListRow key={b.id} last={i === arr.length - 1} label={`${b.description}, ${STATE[b.state] ?? b.state}`} onPress={() => router.push(`/booking/${b.id}` as never)}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <T size={13} weight={500} numberOfLines={1}>{b.description}</T>
+                  <T size={12} tone="muted">{b.trade}</T>
+                </View>
+                <T mono size={13}>{rupees(b.pricePaise)}</T>
+                <Badge tone={b.state === 'rated' ? 'positive' : LIVE.includes(b.state) ? 'accent' : 'neutral'}>{STATE[b.state] ?? b.state}</Badge>
+              </ListRow>
+            ))}
+          </Panel>
         </View>
-      )}
-      <DemoPanel dark />
-    </Screen>
+      </Grid>
+    </Page>
   );
 }

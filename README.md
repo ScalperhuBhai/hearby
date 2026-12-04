@@ -28,28 +28,29 @@ Hearby brings back **the local channel**, rebuilt with today's tech:
 ## Features
 
 ### Built
-- **Tune in** — channel dial ("CH 09 · Sector 9"), signal meter, and a curved ribbon of people on the channel (distance band only)
-- **Call the channel** — trade tiles, one-line problem (120 chars), now/later, price-band preview, send with a ripple to 50 m
-- **Nearest-first offers** — worker screen (dark) with a tilted card cascade; first accept wins; ETA after accept
-- **Booking flow** — accepted → on the way → arrived (proof of presence) → done → rate; floating cards per step
+- **Dashboard web app** — a sidebar app at laptop size (top bar and bottom tabs on phones): channel tag and signal meter, stat cards, panels. Design system in `.kiro/steering/design.md`, spec `.kiro/specs/ui-dashboard`
+- **Overview (tune in)** — your channel ("CH 09 · Sector 9"), who is on it, workers within 50 m, nearest worker, your bookings, and the **channel radar**: everyone placed on a ring for their distance band (the radar's directions are decorative, so nobody can be located)
+- **Call the channel** — trade picker with how many are in range, one-line problem (120 chars), now/later, price band, who will hear the call; then a live list of who is being called
+- **Nearest-first offers** — worker inbox with offers waiting, today's pay, present-verified jobs and rating; first accept wins; ETA after accept
+- **Booking flow** — accepted → on the way → arrived (proof of presence) → done → rate, as a progress bar with one action per step, the arrival code, the money split and the booking chat
 - **Hear handshake (sound, not radio)** — on arrival the worker's browser plays a short near-ultrasound chirp (about 18–19.5 kHz) carrying a one-time code; the resident's browser listens through the microphone and the server verifies the code. Fallback: a 4-digit code the resident reads out. Proof methods are recorded as radio > sound > code and verified on the server. The chirp encoder/decoder has a fast-check round-trip property test. Not yet tried between two real phones in a room, so range and speaker quality are untested
 - **Commission** — 10% in-range, 15% out-of-range, integer paise, from `packages/shared`
-- **Out of range + demand map** — corridor fade, strip of jobs done nearby (3-job privacy floor), out-of-range booking at 15%
+- **Out of range + demand map** — jobs done nearby by block (3-job privacy floor), workers of that trade on the channel, out-of-range booking at 15% with the price split
 - **Channel chat and booking chat** — over the `/rt` WebSocket
 - **Trust and safety UI** — "N jobs · M present-verified · trust level", Present-verified tick on ratings, Share live booking, SOS with the 112 helpline, Report, "Only trusted workers" setting
-- **RadioPrint server and UI** — `GET /v1/radio/epoch`, `POST /v1/radio/print` (hashed prints only; raw router or tower ids are rejected), prints expire after 15 minutes, channel lists radio neighbours first with a "Radio-confirmed" badge, plus an explainer card. Tested with PGlite incl. privacy tests. Thresholds are a starting guess, not tuned on real phones
-- **Earnings** — worker payout and Hearby commission, today / all time
+- **RadioPrint server and UI** — `GET /v1/radio/epoch`, `POST /v1/radio/print` (hashed prints only; raw router or tower ids are rejected), prints expire after 15 minutes, channel lists radio neighbours first with a "Radio-confirmed" badge (needs prints from the Android build, so the web demo never shows it). Tested with PGlite incl. privacy tests. Thresholds are a starting guess, not tuned on real phones
+- **Earnings** — payout, what customers paid and Hearby's commission (today / all time), paid jobs, progress to the trusted level
 - **Demo neighbourhood** — one button gives each visitor a **private** street (12 neighbours, 6 workers and their job history) and logs in its demo resident and demo worker, so you can play both sides (two tabs, or the role switch in the header). Visitors never see each other's jobs; a demo street is deleted after 24 hours
-- **Web app** — Expo web build (`apps/app`); location from the browser with a fallback to the demo location
+- **Platform: the web.** Expo web build (`apps/app`), any phone or laptop browser; location from the browser with a fallback to the demo location. There is no Android or iOS app in this entry
 
 The app UI is typechecked, exports for web and has component tests. The whole booking story (call → offer → accept → on the way → arrival code → done → rating → earnings) is replayed in a real browser, two tabs, against the Docker image and against the live URL before every release.
 
-### Planned
-- **RadioPrint on Android** — **code complete, APK build pending.** A local Expo module in Kotlin (Wi-Fi scan with the 4-per-2-minutes limit, cell info, Bluetooth LE scan and advertising of a rotating ID), a config plugin for the permissions, hashing in JS before upload, behind a feature flag. The JS side is unit-tested with mocks; the Kotlin has not been compiled or run on a device. Web and iOS keep GPS
+### Not built (roadmap)
+- **RadioPrint on Android** — **not built as an app.** A local Expo module in Kotlin (Wi-Fi scan with the 4-per-2-minutes limit, cell info, Bluetooth LE scan and advertising of a rotating ID), a config plugin for the permissions, hashing in JS before upload, behind a feature flag. The JS side is unit-tested with mocks; the Kotlin has not been compiled or run on a device. Web and iOS keep GPS
 - **RadioPrint proof of presence (radio)** — the server side is built and tested; it needs the Android build above to produce prints from real phones
 - **Hearby Node (LoRa mesh)** — roadmap only
 
-Not in the demo (planned for later): real UPI payments, worker ID verification, iOS, more trades, push notifications, scheduled jobs, disputes.
+Not in the demo (planned for later): real UPI payments, worker ID verification, Android and iOS apps, more trades, push notifications, scheduled jobs, disputes.
 
 ---
 
@@ -131,7 +132,7 @@ Demo video: _(coming — will be added before submission, under 3:00, public on 
 Kiro CLI wrote the specs, steering docs and hooks and the first phases of the build (shared logic, start of the server). When its credits ran out, the remaining phases were built by another coding agent (Claude Code) working from the same Kiro specs and task list. [KIRO.md](./KIRO.md) has the full write-up:
 
 - **Spec-driven development** — `hearby-core` (requirements-first, EARS) and `radioprint` (design-first)
-- **Steering docs** — five always-on files: product, tech, structure, design and the Kiroween rules checklist
+- **Steering docs** — five always-on files: product, tech, structure, design and the Kiroween rules checklist. The design steering was rewritten on 4 Dec (3D collage → dashboard system) and every screen rebuilt from the new `ui-dashboard` spec
 - **Agent hooks** — `.kiro/hooks/quality.json`: related tests on save, a rules-and-secrets check on stop, a README honesty sync after tasks
 - **Property-based testing** — fast-check suites for money, booking states, geohash, demand privacy floor, rotating IDs and RadioPrint
 - **Custom agents** — `rules-checker` (read-only audit against the Kiroween checklist)

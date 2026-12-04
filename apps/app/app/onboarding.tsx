@@ -1,20 +1,38 @@
-import React, { useState } from 'react';
-import { Pressable, Text, TextInput, View, useWindowDimensions, type ViewStyle } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { Trade } from '@hearby/shared';
-import { Big, Body, Card, Chip, ErrorNote, GhostButton, Label, PagerDots, PrimaryButton, Screen } from '../src/components/ui';
-import { CardCylinder } from '../src/components/radio';
-import { useReducedMotion } from '../src/components/motion';
+import { Button, Divider, ErrorNote, Field, Panel, PrimaryButton, Segmented, T, useWide } from '../src/components/ui';
+import { Icon, type IconName } from '../src/components/Icon';
+import { Radar } from '../src/components/Radar';
 import { useSession } from '../src/state/session';
-import { colors, radius } from '../src/theme';
+import type { ChannelPerson } from '../src/lib/types';
+import { colors } from '../src/theme';
 
 const TRADES: Trade[] = ['plumber', 'electrician', 'carpenter'];
 
+/** Example people for the preview radar (clearly labelled as an example; not real users). */
+const EXAMPLE: ChannelPerson[] = [
+  { handle: 'rajan_plumber', role: 'worker', trade: 'plumber', distanceBand: '~40 m', jobs: 15, verifiedJobs: 15, trustLevel: 'trusted' },
+  { handle: 'sunil_electric', role: 'worker', trade: 'electrician', distanceBand: '~20 m', jobs: 23, verifiedJobs: 23, trustLevel: 'trusted' },
+  { handle: 'babu_carpenter', role: 'worker', trade: 'carpenter', distanceBand: '~80 m', jobs: 9, verifiedJobs: 9, trustLevel: 'building' },
+  ...['priya_m', 'suresh_b', 'deepa_n', 'arjun_d', 'lakshmi_v', 'mohan_t'].map((h, i) => ({
+    handle: h, role: 'resident', trade: null, distanceBand: (['<10 m', '~20 m', '~40 m', '~40 m', '~80 m', '~150 m'] as const)[i]!, jobs: 0, verifiedJobs: 0, trustLevel: 'new',
+  })),
+];
+
+const POINTS: [IconName, string, string][] = [
+  ['megaphone', 'Call the channel', 'Say what broke in one line. Every plumber, electrician or carpenter within 50 m hears it, nearest first'],
+  ['shield', 'Trust you can check', 'Each worker shows jobs done and how many were present-verified at the door with a code or a sound handshake'],
+  ['lock', 'No numbers, no addresses', 'Neighbours see a handle and a distance band. Your exact spot goes to a worker only after they accept'],
+];
+
 export default function Onboarding() {
-  const { signUp, signIn, signInDemo, error: sessionError } = useSession();
+  const { session, role, signUp, signIn, signInDemo, error: sessionError } = useSession();
   const router = useRouter();
-  const reduced = useReducedMotion();
-  const { width } = useWindowDimensions();
+  // Already signed in (e.g. a reload on /app/onboarding): go to your home page instead.
+  useEffect(() => { if (session) router.replace((role === 'worker' ? '/offers' : '/tune') as never); }, [session, role, router]);
+  const wide = useWide();
   const [pick, setPick] = useState<'resident' | 'worker'>('resident');
   const [mode, setMode] = useState<'join' | 'login'>('join');
   const [trade, setTrade] = useState<Trade>('plumber');
@@ -29,73 +47,84 @@ export default function Onboarding() {
   };
   const dest = pick === 'worker' ? '/offers' : '/tune';
 
-  const card = (role: 'resident' | 'worker', title: string, sub: string, tint: string, big: string) => {
-    const selected = pick === role;
-    const style = {
-      flex: 1, minHeight: width < 520 ? 220 : 280, borderRadius: radius.card, padding: 20, justifyContent: 'space-between', backgroundColor: tint,
-      boxShadow: selected ? '0 30px 60px -20px rgba(0,0,0,0.35)' : '0 10px 20px -14px rgba(0,0,0,0.2)',
-      opacity: selected ? 1 : 0.7,
-      ...(reduced ? {} : { transform: [{ perspective: 1200 }, { rotateY: `${role === 'resident' ? 6 : -6}deg` }, { scale: selected ? 1 : 0.94 }] }),
-      ...(selected || reduced ? {} : { filter: 'blur(1.5px)' }),
-    } as unknown as ViewStyle;
-    return (
-      <Pressable key={role} accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={`${title}. ${sub}`} onPress={() => setPick(role)} style={style}>
-        <Label color={colors.ink}>{role}</Label>
-        <Big size={width < 520 ? 44 : 60}>{big}</Big>
-        <View><Text style={{ fontSize: 22, fontWeight: '800' }}>{title}</Text><Body style={{ marginTop: 4 }}>{sub}</Body></View>
-      </Pressable>
-    );
-  };
-
-  return (
-    <Screen>
-      <Label>Breaker breaker</Label>
-      <Big size={width < 520 ? 52 : 76}>Anyone near?</Big>
-      <Body color={colors.muted}>The neighbourhood radio, back on air. Find a trusted plumber, electrician or carpenter within 50 metres.</Body>
-      <CardCylinder items={[
-        { title: 'CH 09', sub: 'Sector 9', color: colors.blue, ink: colors.white },
-        { title: '40 m', sub: 'a plumber', color: colors.mint },
-        { title: '2 min', sub: 'to your door', color: colors.orange, ink: colors.white },
-        { title: '7', sub: 'neighbours', color: '#f2b8a2' },
-        { title: '10%', sub: 'no lead fees', color: '#ffd84a' },
-        { title: '112', sub: 'SOS built in', color: colors.card },
-      ]} />
-      <View style={{ flexDirection: 'row', gap: 12 }} accessibilityRole="radiogroup">
-        {card('resident', 'I need a hand', 'Something broke. Call the channel.', '#ffc9b8', 'Resident')}
-        {card('worker', 'I fix things', 'Get jobs within walking distance.', colors.mint, 'Worker')}
+  const intro = (
+    <View style={{ gap: wide ? 32 : 16 }}>
+      <T size={18} weight={600} label="Hearby">hear<T size={18} weight={600} style={{ color: colors.orange }}>by</T></T>
+      <View style={{ gap: 12, maxWidth: 560 }}>
+        <T size={wide ? 40 : 30} weight={500}>The nearest trusted plumber, electrician or carpenter, within 50 m of your door</T>
+        <T size={16} tone="secondary">Hearby brings back the neighbourhood radio channel. Call it when something breaks and the worker who fixed the flat upstairs answers in minutes</T>
       </View>
-      <PagerDots count={2} index={pick === 'resident' ? 0 : 1} />
+    </View>
+  );
+  const points = (
+    <View style={{ gap: 32 }}>
+      <View style={{ gap: 16, maxWidth: 560 }}>
+        {POINTS.map(([icon, title, text]) => (
+          <View key={title} style={{ flexDirection: 'row', gap: 12 }}>
+            <View style={{ width: 32, height: 32, borderRadius: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={icon} color={colors.secondary} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T weight={500}>{title}</T>
+              <T size={13} tone="secondary">{text}</T>
+            </View>
+          </View>
+        ))}
+      </View>
+      {wide && (
+        <Panel title="A channel, for example" meta="9 people within 150 m" style={{ maxWidth: 560 }}>
+          <Radar people={EXAMPLE} size={360} />
+        </Panel>
+      )}
+    </View>
+  );
 
-      <Card>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Chip title="Join" selected={mode === 'join'} onPress={() => setMode('join')} />
-          <Chip title="Log in" selected={mode === 'login'} onPress={() => setMode('login')} />
+  const form = (
+    <View style={{ gap: 16, width: '100%', maxWidth: 440 }}>
+      <Panel label="Demo neighbourhood">
+        <View style={{ gap: 4 }}>
+          <T size={16} weight={500}>Demo neighbourhood</T>
+          <T size={13} tone="secondary">Your own private street with 12 neighbours, 6 workers and their job history. Play the resident and the worker side by side in two tabs. Nothing is shared with other visitors</T>
         </View>
-        <TextInput value={handle} onChangeText={setHandle} autoCapitalize="none" placeholder="Handle (e.g. rubber_duck)" accessibilityLabel="Handle"
-          style={{ backgroundColor: '#ebebe9', borderRadius: radius.small, padding: 14, marginTop: 12, fontSize: 16 }} />
-        <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="Password (8+ characters)" accessibilityLabel="Password"
-          style={{ backgroundColor: '#ebebe9', borderRadius: radius.small, padding: 14, marginTop: 8, fontSize: 16 }} />
+        <View style={{ gap: 8 }}>
+          <T size={13} weight={500} tone="secondary">Start as</T>
+          <Segmented label="Role" value={pick} onChange={setPick} options={[{ value: 'resident', label: 'Resident', icon: 'pin' }, { value: 'worker', label: 'Worker', icon: 'plumber' }]} />
+          <T size={12} tone="muted">{pick === 'resident' ? 'I need a hand: something broke at home' : 'I fix things: plumber @rajan_plumber'}</T>
+        </View>
+        <PrimaryButton title={busy ? 'Setting up…' : `Enter as demo ${pick}`} label={`Enter as demo ${pick}`} size="lg" full icon="radio" disabled={busy} onPress={() => run(() => signInDemo(pick), dest)} />
+      </Panel>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1 }}><Divider /></View>
+        <T size={12} tone="muted">or with your own handle</T>
+        <View style={{ flex: 1 }}><Divider /></View>
+      </View>
+
+      <Panel>
+        <Segmented label="Join or log in" value={mode} onChange={setMode} options={[{ value: 'join', label: 'Join' }, { value: 'login', label: 'Log in' }]} />
+        <Field label="Handle" value={handle} onChangeText={setHandle} autoCapitalize="none" placeholder="e.g. rubber_duck" accessibilityLabel="Handle" />
+        <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry placeholder="8 or more characters" accessibilityLabel="Password" />
         {mode === 'join' && pick === 'worker' && (
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap' }} accessibilityRole="radiogroup">
-            {TRADES.map((t) => <Chip key={t} title={t} selected={trade === t} onPress={() => setTrade(t)} />)}
+          <View style={{ gap: 6 }}>
+            <T size={13} weight={500} tone="secondary">Your trade</T>
+            <Segmented label="Trade" value={trade} onChange={setTrade} options={TRADES.map((t) => ({ value: t, label: t[0]!.toUpperCase() + t.slice(1) }))} />
           </View>
         )}
         <ErrorNote message={err ?? sessionError} />
-        <View style={{ marginTop: 14 }}>
-          <PrimaryButton title={mode === 'join' ? `Join as ${pick}` : 'Log in'} busy={busy} disabled={handle.length < 2 || password.length < 8}
-            onPress={() => run(() => mode === 'join' ? signUp(handle.trim(), password, pick, pick === 'worker' ? trade : null) : signIn(handle.trim(), password), dest)} />
-        </View>
-      </Card>
+        <Button title={mode === 'join' ? `Join as ${pick}` : 'Log in'} busy={busy} full disabled={handle.length < 2 || password.length < 8}
+          onPress={() => run(() => mode === 'join' ? signUp(handle.trim(), password, pick, pick === 'worker' ? trade : null) : signIn(handle.trim(), password), dest)} />
+        <T size={12} tone="muted">You are only ever shown as a handle and a distance band</T>
+      </Panel>
+    </View>
+  );
 
-      <Card tint="#dcdcd9" label="Demo neighbourhood">
-        <Label>Judge mode</Label>
-        <Text style={{ fontSize: 22, fontWeight: '800', marginVertical: 6 }}>Demo neighbourhood</Text>
-        <Body color={colors.muted}>A private street just for you, with 12 neighbours, 6 workers and their job history. Logs in a demo resident and a demo worker so you can play both sides: open a second tab with ?as=worker, or use the role switch in the header.</Body>
-        <View style={{ marginTop: 12 }}>
-          <GhostButton title={busy ? '…' : `Enter as demo ${pick}`} label={`Demo neighbourhood: enter as demo ${pick}`} disabled={busy} onPress={() => run(() => signInDemo(pick), dest)} />
-        </View>
-      </Card>
-      <Body color={colors.muted} style={{ fontSize: 12 }}>You will only ever be shown as a handle and a distance band. No phone numbers, no street addresses until a booking is accepted.</Body>
-    </Screen>
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: colors.page }} contentContainerStyle={{ flexGrow: 1 }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: 1280, alignSelf: 'center', padding: wide ? 48 : 16, paddingTop: wide ? 40 : 24,
+        flexDirection: wide ? 'row' : 'column', gap: wide ? 64 : 32, alignItems: wide ? 'flex-start' : 'stretch' }}>
+        {wide ? <View style={{ flex: 1, gap: 32 }}>{intro}{points}</View> : <>{intro}{form}{points}</>}
+        {wide && <View style={{ width: 440, paddingTop: 56 }}>{form}</View>}
+      </View>
+    </ScrollView>
   );
 }

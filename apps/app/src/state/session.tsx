@@ -10,6 +10,8 @@ interface DemoPair { resident?: Session; worker?: Session }
 
 interface Ctx {
   session: Session | null;
+  /** True once the stored session (if any) has been restored; pages must not redirect before this. */
+  booted: boolean;
   demo: DemoPair;
   ready: boolean;
   rt: RtClient | null;
@@ -171,8 +173,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const role = session ? (session.user.role === 'worker' ? 'worker' : 'resident') : null;
 
   const value = useMemo<Ctx>(() => ({
-    session, demo, ready, rt, channel, error, role, signInDemo, signIn, resetDemo, signUp, switchRole, signOut, refreshChannel,
-  }), [session, demo, ready, rt, channel, error, role, signInDemo, signIn, resetDemo, signUp, switchRole, signOut, refreshChannel]);
+    session, booted, demo, ready, rt, channel, error, role, signInDemo, signIn, resetDemo, signUp, switchRole, signOut, refreshChannel,
+  }), [session, booted, demo, ready, rt, channel, error, role, signInDemo, signIn, resetDemo, signUp, switchRole, signOut, refreshChannel]);
 
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>;
 }

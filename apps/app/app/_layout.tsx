@@ -1,19 +1,19 @@
 import React from 'react';
-import { View } from 'react-native';
 import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SessionProvider } from '../src/state/session';
-import { Header } from '../src/components/Header';
-import { colors } from '../src/theme';
+import { Shell } from '../src/components/Shell';
+import { installWebStyles } from '../src/lib/webStyles';
+
+installWebStyles();
 
 export default function RootLayout() {
   return (
     <SessionProvider>
-      <View style={{ flex: 1, backgroundColor: colors.canvas }}>
-        <StatusBar style="dark" />
-        <Header />
+      <StatusBar style="dark" />
+      <Shell>
         <Slot />
-      </View>
+      </Shell>
     </SessionProvider>
   );
 }

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Body, Card, ErrorNote, Label, Screen } from '../src/components/ui';
-import { DemoPanel } from '../src/components/DemoPanel';
+import { ErrorNote, Page, Panel, T } from '../src/components/ui';
+import { Icon } from '../src/components/Icon';
 import { api } from '../src/lib/api';
 import { getItem, setItem } from '../src/lib/storage';
 import { useSession } from '../src/state/session';
@@ -27,26 +27,37 @@ export default function Settings() {
   };
 
   return (
-    <Screen>
-      <Label>Settings</Label>
-      <Card>
-        <Pressable accessibilityRole="switch" accessibilityState={{ checked: only }} accessibilityLabel="Only trusted workers" onPress={toggle}
-          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 56 }}>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 18, fontWeight: '800' }}>Only trusted workers</Text>
-            <Body color={colors.muted} style={{ fontSize: 13 }}>Your calls go only to workers with 10 or more present-verified jobs.</Body>
-          </View>
-          <View style={{ width: 56, height: 32, borderRadius: 16, backgroundColor: only ? colors.mint : '#cfcfcc', padding: 3, alignItems: only ? 'flex-end' : 'flex-start' }}>
-            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: colors.ink }} />
-          </View>
-        </Pressable>
-        <ErrorNote message={err} />
-      </Card>
-      <Card>
-        <Label>Privacy</Label>
-        <Body style={{ marginTop: 6 }}>Neighbours see your handle and a distance band, never a phone number or address. Your exact spot is shared with a worker only after they accept your call.</Body>
-      </Card>
-      <DemoPanel />
-    </Screen>
+    <Page title="Settings" context="Who can answer your calls, and what your neighbours can see">
+      <View style={{ maxWidth: 760, gap: 16 }}>
+        <Panel title="Calls">
+          <Pressable accessibilityRole="switch" accessibilityState={{ checked: only }} accessibilityLabel="Only trusted workers" onPress={toggle}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, minHeight: 56 }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T weight={500}>Only trusted workers</T>
+              <T size={13} tone="secondary">Your calls go only to workers with 10 or more present-verified jobs</T>
+            </View>
+            <View style={{ width: 40, height: 24, borderRadius: 12, backgroundColor: only ? colors.accent : colors.hairlineStrong, padding: 2, alignItems: only ? 'flex-end' : 'flex-start' }}>
+              <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: colors.white }} />
+            </View>
+          </Pressable>
+          <ErrorNote message={err} />
+        </Panel>
+        <Panel title="Privacy">
+          {[
+            ['lock', 'Neighbours see your handle and a distance band. Never a phone number or an address'],
+            ['pin', 'Your exact spot is shared with a worker only after they accept your call'],
+            ['shield', 'The demand map shows only blocks with 3 or more finished jobs, so nobody can be singled out'],
+          ].map(([icon, text]) => (
+            <View key={icon} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+              <View style={{ paddingTop: 2 }}><Icon name={icon as 'lock'} color={colors.muted} /></View>
+              <T size={14} tone="secondary" style={{ flex: 1 }}>{text}</T>
+            </View>
+          ))}
+        </Panel>
+        <Panel title="Platform">
+          <T size={14} tone="secondary">Hearby runs in the browser on any phone or laptop and finds your channel from your location. RadioPrint (matching nearby Wi-Fi and Bluetooth to confirm neighbours indoors) is designed for Android and not part of this web build</T>
+        </Panel>
+      </View>
+    </Page>
   );
 }

@@ -1,14 +1,15 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { colors } from '../theme';
+import { T } from './ui';
 
-/** Small mint badge on channel people whose radio sky matches ours. */
+/** Small badge on channel people whose radio sky matches ours (RadioPrint). */
 export function RadioConfirmedBadge({ level }: { level?: 'building' | 'street' | null }) {
   return (
     <View accessible accessibilityLabel={`Radio-confirmed, ${level === 'building' ? 'same building or next door' : 'on your street'}`}
-      style={{ alignSelf: 'flex-start', backgroundColor: colors.ink, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 9, marginTop: 6 }}>
-      <Text style={{ color: colors.mint, fontSize: 11, fontWeight: '800' }}>◉ Radio-confirmed</Text>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.raised, borderRadius: 6, paddingHorizontal: 8, height: 22 }}>
+      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.positive }} />
+      <T size={12} weight={500} tone="secondary">Radio-confirmed</T>
     </View>
   );
 }
-

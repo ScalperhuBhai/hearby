@@ -1,0 +1,20 @@
+# ui-dashboard — tasks
+
+## T-UI1 — Steering: replace design.md (3D collage) with the dashboard system
+Refs: UI-13–UI-16. **Status:** [x] Done
+## T-UI2 — Tokens, fonts, icons, base components
+Refs: UI-14–UI-16. **Status:** [x] Done
+## T-UI3 — Shell: sidebar / top bar + bottom tabs
+Refs: UI-1–UI-4. **Status:** [x] Done
+## T-UI4 — Resident: overview + radar + people table, call, jobs done nearby, settings, chat
+Refs: UI-5–UI-8. **Status:** [x] Done
+## T-UI5 — Booking page
+Refs: UI-9. **Status:** [x] Done
+## T-UI6 — Worker: offers, earnings
+Refs: UI-10, UI-11. **Status:** [x] Done
+## T-UI7 — Onboarding
+Refs: UI-12. **Status:** [x] Done
+## T-UI8 — Tests: component tests (people table privacy, radar caption, nav current page), typecheck
+Refs: UI-6, UI-17. **Status:** [x] Done
+## T-UI9 — Screenshots 1440 / 1024 / 390 before and after; judge journey on Docker and live
+Refs: UI-1, UI-2, UI-17. **Status:** [x] Done

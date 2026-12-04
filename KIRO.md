@@ -4,6 +4,8 @@ Hearby is a hyperlocal trades-booking app: CB radio resurrected as a 50-metre ne
 
 **Who wrote the code.** The specs, steering docs, hooks and the first phases (P1 spec, P2 shared logic, the start of P3 server) were produced with Kiro CLI. When the Kiro CLI credits ran out partway through P3, the overnight supervisor handed the remaining phases (rest of the server, the Expo app, landing page, integration, RadioPrint/BLE, polish) to another coding agent, Claude Code, working from the same Kiro specs, steering docs and task list. So Kiro drove the spec and the foundations; much of the implementation was done by another agent under Kiro's specs. The run log is kept by the supervisor and shows the hand-over.
 
+**4 Dec: UI rebuilt from a new spec.** Judges open the URL on a laptop, where the first design (3D card cylinders, tilted collages, coverflow with blur, from the original design steering) read as a phone mock-up stretched across the screen and clipped names. We wrote `.kiro/specs/ui-dashboard` (requirements UI-1…UI-17, design, tasks), replaced `.kiro/steering/design.md` with a dashboard design system (craft rules adapted from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, CC BY 4.0) and rebuilt every screen from it with Claude Code, since Kiro was still out of credits. The same two-tab judge journey passes at 1440 px and 390 px.
+
 ---
 
 ## 1. Kiro apps used

@@ -1,0 +1,47 @@
+# ui-dashboard — requirements (EARS)
+
+Why: on a laptop (where judges open the URL) the app was one phone column stretched across the screen, with tilted,
+blurred and rotating cards that clipped names ("@rajan_plumbe r"). A real app at desktop size has a sidebar, a page
+header, stat cards and panels. Platform: **web only** (owner decision 3 Dec). Ids UI-n.
+
+## Shell
+- **UI-1** While signed in on a window 1024 px or wider, the app shall show a fixed left sidebar (248 px: wordmark,
+  channel tag with signal meter, navigation for the active role, demo controls, signed-in user) and a fluid content
+  area capped at 1440 px.
+- **UI-2** While signed in on a window narrower than 1024 px, the app shall show a top bar and a bottom tab bar with the
+  same destinations; no content shall scroll sideways at 360 px.
+- **UI-3** Every page shall open with a page header: title, one line of context, and at most one primary action
+  (signal orange) plus one secondary action.
+- **UI-4** Navigation items shall show a line icon, a label and, where it exists, a count; the current page shall be
+  marked by a raised surface, not by colour alone (`aria-current="page"`).
+
+## Pages
+- **UI-5** Resident overview (`/tune`) shall show stat cards (on the channel, workers within 50 m, nearest worker, your
+  booking), the channel radar, and a table of everyone on the channel with distance band and trust line.
+- **UI-6** The channel radar shall place each person on a ring for their distance band (<10, 20, 40, 80, 150 m) with the
+  50 m edge marked. Angles are decorative and derived from the handle; the radar shall say so and shall never show an
+  address, coordinates or a phone number.
+- **UI-7** Call the channel (`/call`) shall be a two-column form: trade, problem, timing and Send on the left; price band,
+  in-range workers of that trade and the commission on the right. Sending shows who is being called and a Cancel.
+- **UI-8** Jobs done nearby (`/range`) shall list demand-map cells as selectable rows (trade, jobs, last job, price) and
+  a booking panel with the price breakdown (price, Hearby 15 %, worker payout).
+- **UI-9** Booking (`/booking/:id`) shall show a 5-step progress bar (accepted → on the way → arrived → done → rated), the
+  current step's action as the primary button, the other party's trust card, safety tools and the booking chat.
+- **UI-10** Worker offers (`/offers`) shall show stat cards (offers waiting, today's payout, present-verified jobs,
+  trust level) and an offers list, nearest first, each row with trade, description, distance band, price band and Accept.
+- **UI-11** Earnings (`/earnings`) shall show payout, Hearby commission and jobs for Today / All time, and progress to the
+  trusted level (10 present-verified jobs).
+- **UI-12** Onboarding shall be a two-column page: what Hearby does on the left; Demo neighbourhood (primary) and
+  Join / Log in on the right.
+
+## Craft (from heydamir/unslop, CC BY 4.0)
+- **UI-13** No 3D tilts, rotating rings, blur, coverflow or looping motion. Motion only for hover/press and state changes,
+  one easing curve, and none when the user prefers reduced motion.
+- **UI-14** One neutral ramp, three text roles, one accent (signal orange) for the primary action and selection; trade
+  colours appear only as small dots. Text contrast ≥ 4.5:1, buttons included.
+- **UI-15** Type is Geist (served by Hearby, no third-party font requests) with Geist Mono for figures, distances, codes
+  and the channel tag; weights 400–600; sentence case labels; tabular numbers.
+- **UI-16** Spacing on a 4 px grid; radius 8 for controls, 12 for cards, 16 for panels.
+- **UI-17** Every interactive element keeps an accessible name; the journey labels used by the judge test stay
+  (`Enter as demo resident`, `Call the channel`, `Send your call to the channel`, `Accept`, `On my way`, `I've arrived`,
+  `Confirm arrival`, `Mark done`, `Confirm done and rate`, `Earnings`).

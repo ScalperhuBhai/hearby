@@ -1,13 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, TextInput, View } from 'react-native';
 import { api } from '../lib/api';
 import type { ChatMsg } from '../lib/types';
-import { colors, radius } from '../theme';
+import { colors, font, radius } from '../theme';
 import { useSession } from '../state/session';
-import { ErrorNote, GhostButton, Label } from './ui';
+import { Avatar, Button, ErrorNote, T } from './ui';
 
-/** Plain, quiet chat. No 3D. scope = channel or a booking. */
-export function ChatView({ bookingId }: { bookingId?: string }) {
+function time(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** Plain, quiet chat. scope = the channel or one booking. */
+export function ChatView({ bookingId, height = 320 }: { bookingId?: string; height?: number }) {
   const { session, rt } = useSession();
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [text, setText] = useState('');
@@ -39,33 +44,38 @@ export function ChatView({ bookingId }: { bookingId?: string }) {
     const body = text.trim();
     if (!body) return;
     const ok = rt?.send(bookingId ? { type: 'BOOKING_MSG', bookingId, body } : { type: 'CHANNEL_MSG', body });
-    if (!ok) { setErr('Radio is reconnecting — try again in a moment.'); return; }
+    if (!ok) { setErr('Reconnecting to the channel. Try again in a moment'); return; }
     setErr(null);
     setText('');
   };
 
   return (
-    <View style={{ gap: 10 }}>
-      <Label>{bookingId ? 'Booking chat — just you two' : 'Channel chat — everyone nearby'}</Label>
+    <View style={{ gap: 12 }}>
       <ScrollView ref={(r) => { scroller.current = r as never; }} onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: false })}
-        style={{ maxHeight: 340, backgroundColor: colors.card, borderRadius: radius.card }} contentContainerStyle={{ padding: 14, gap: 8 }}
+        style={{ height, backgroundColor: colors.page, borderRadius: radius.card, borderWidth: 1, borderColor: colors.hairline }} contentContainerStyle={{ padding: 12, gap: 12 }}
         accessibilityLabel={bookingId ? 'Booking messages' : 'Channel messages'}>
-        {msgs.length === 0 && <Text style={{ color: colors.muted }}>No messages yet. Say something to your neighbours.</Text>}
+        {msgs.length === 0 && <T size={13} tone="muted">{bookingId ? 'No messages yet. Say when you will be there, or which gate to use' : 'No messages yet. Say hello to your neighbours'}</T>}
         {msgs.map((m) => {
           const mine = m.senderHandle === session?.user.handle;
           return (
-            <View key={m.id} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '82%', backgroundColor: mine ? colors.ink : '#e4e4e1', borderRadius: 18, paddingVertical: 8, paddingHorizontal: 12 }}>
-              {!mine && <Text style={{ fontSize: 11, fontWeight: '700', color: colors.blue }}>@{m.senderHandle}</Text>}
-              <Text style={{ color: mine ? colors.white : colors.ink, fontSize: 15 }}>{m.body}</Text>
+            <View key={m.id} style={{ flexDirection: mine ? 'row-reverse' : 'row', gap: 8, alignItems: 'flex-end' }}>
+              {!mine && <Avatar handle={m.senderHandle} size={28} />}
+              <View style={{ maxWidth: '78%', gap: 2, alignItems: mine ? 'flex-end' : 'flex-start' }}>
+                {!mine && <T size={12} tone="muted">@{m.senderHandle}</T>}
+                <View style={{ backgroundColor: mine ? colors.text : colors.card, borderRadius: radius.card, borderWidth: mine ? 0 : 1, borderColor: colors.hairline, paddingVertical: 8, paddingHorizontal: 12 }}>
+                  <T tone={mine ? 'white' : 'primary'}>{m.body}</T>
+                </View>
+                <T mono size={11} tone="muted">{time(m.sentAt)}</T>
+              </View>
             </View>
           );
         })}
       </ScrollView>
       <ErrorNote message={err} />
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-        <TextInput value={text} onChangeText={setText} onSubmitEditing={send} maxLength={500} placeholder="Type a message"
-          accessibilityLabel="Message" style={{ flex: 1, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, minHeight: 46 }} />
-        <GhostButton title="Send" onPress={send} label="Send message" tone="blue" />
+        <TextInput value={text} onChangeText={setText} onSubmitEditing={send} maxLength={500} placeholder="Message" placeholderTextColor={colors.muted}
+          accessibilityLabel="Message" style={{ flex: 1, fontFamily: font.sans, fontSize: 14, color: colors.text, backgroundColor: colors.card, borderRadius: radius.control, borderWidth: 1, borderColor: colors.hairlineStrong, paddingHorizontal: 12, height: 40 }} />
+        <Button title="Send" icon="send" onPress={send} label="Send message" />
       </View>
     </View>
   );

@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Linking, Pressable, Text, TextInput, View, type ViewStyle } from 'react-native';
+import { Linking, Pressable, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Big, Body, Card, ErrorNote, GhostButton, Label, PrimaryButton, Screen } from '../../src/components/ui';
+import { Avatar, Badge, Button, ErrorNote, Field, Grid, Note, Page, Panel, PrimaryButton, T, useWide } from '../../src/components/ui';
+import { Icon, type IconName } from '../../src/components/Icon';
 import { ChatView } from '../../src/components/Chat';
-import { tilt, useReducedMotion } from '../../src/components/motion';
 import { api } from '../../src/lib/api';
 import { API_URL, HELPLINE } from '../../src/lib/config';
 import { rupees, trustLabel } from '../../src/lib/format';
@@ -12,16 +12,20 @@ import { publishPrint, radioConsent, radioPrintSupported } from '../../src/lib/r
 import { sharedRadio } from '../../src/lib/radioprint/shared';
 import type { BookingDetail } from '../../src/lib/types';
 import { useSession } from '../../src/state/session';
-import { colors, radius } from '../../src/theme';
+import { colors, font, radius } from '../../src/theme';
 
 const ORDER = ['accepted', 'on_the_way', 'arrived', 'done', 'rated'] as const;
-const NAMES: Record<string, string> = { accepted: 'Accepted', on_the_way: 'On the way', arrived: 'Arrived', done: 'Done', rated: 'Rate' };
+const STEP: Record<string, { name: string; icon: IconName }> = {
+  accepted: { name: 'Accepted', icon: 'check' }, on_the_way: { name: 'On the way', icon: 'route' }, arrived: { name: 'Arrived', icon: 'door' },
+  done: { name: 'Done', icon: 'shield' }, rated: { name: 'Rated', icon: 'star' },
+};
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 export default function BookingScreen() {
   const { id, eta } = useLocalSearchParams<{ id: string; eta?: string }>();
   const { session, rt, role } = useSession();
   const router = useRouter();
-  const reduced = useReducedMotion();
+  const wide = useWide();
   const [b, setB] = useState<BookingDetail | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -61,7 +65,7 @@ export default function BookingScreen() {
     api<{ code: string }>(`/v1/bookings/${b.id}/presence-code`, { token: session.token }).then((d) => setSecret(d.code)).catch(() => {});
   }, [session, b?.id, b?.state, role]);
 
-  if (!b) return <Screen><Label>Booking</Label><Body>{err ?? 'Loading…'}</Body></Screen>;
+  if (!b) return <Page title="Booking" context={err ?? 'Loading…'}><ErrorNote message={err} /></Page>;
 
   const isWorker = role === 'worker';
   const other = isWorker ? b.residentHandle : b.workerHandle;
@@ -70,7 +74,7 @@ export default function BookingScreen() {
   const etaMin = Number(eta ?? 2);
   const acceptedMs = b.acceptedAt ? new Date(b.acceptedAt).getTime() : now;
   const remaining = Math.max(0, etaMin * 60 - Math.floor((now - acceptedMs) / 1000));
-  const etaBig = reached >= 2 ? '00' : String(Math.ceil(remaining / 60)).padStart(2, '0');
+  const etaText = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
 
   const act = async (fn: () => Promise<unknown>) => {
     setBusy(true); setErr(null);
@@ -84,32 +88,23 @@ export default function BookingScreen() {
     setAskCode(false); setCode('');
   });
 
-  /** Android: try RadioPrint first. Resolves true when the server accepted a radio match. */
+  /** RadioPrint first where it exists (Android build only). Resolves true when the server accepted a radio match. */
   const tryRadio = async (): Promise<boolean> => {
     if (!radioPrintSupported() || !radioConsent()) return false;
-    const radio = sharedRadio();
-    const pub = await publishPrint(session!.token, { radio, call: api }, session!.user.id);
+    const pub = await publishPrint(session!.token, { radio: sharedRadio(), call: api }, session!.user.id);
     if (!pub.ok) return false;
-    try {
-      await api(`/v1/bookings/${b.id}/arrive-proof`, { method: 'POST', token: session!.token, body: { method: 'radio' } });
-      return true;
-    } catch { return false; }
+    try { await api(`/v1/bookings/${b.id}/arrive-proof`, { method: 'POST', token: session!.token, body: { method: 'radio' } }); return true; } catch { return false; }
   };
-
   const arrivedTap = () => act(async () => {
     if (await tryRadio()) { await event('arrived'); setInfo('Present-verified by RadioPrint.'); return; }
     setAskCode(true);
   });
-
-  // Worker: play the sound handshake (browser only).
   const playHandshake = () => act(async () => {
     const hc = await api<{ code: string }>(`/v1/bookings/${b.id}/hear-code`, { token: session!.token });
     setInfo('Playing the sound handshake. Hold your phone near the resident.');
     await playChirp(hc.code);
     setInfo('Sound sent. Waiting for the resident to confirm.');
   });
-
-  // Resident: listen for it.
   const listen = () => {
     setErr(null); setHearing('Listening for your worker…');
     void listenForChirp(
@@ -121,166 +116,199 @@ export default function BookingScreen() {
       (m) => { setHearing(null); setErr(m); },
     );
   };
-
   const share = () => act(async () => {
     const d = await api<{ shareUrl: string }>(`/v1/bookings/${b.id}/share`, { method: 'POST', token: session!.token });
     const url = `${API_URL}${d.shareUrl}`;
     const nav = (globalThis as unknown as { navigator?: { share?: (d: { url: string; title: string }) => Promise<void>; clipboard?: { writeText: (s: string) => Promise<void> } } }).navigator;
-    try {
-      if (nav?.share) await nav.share({ url, title: 'My Hearby booking' });
-      else if (nav?.clipboard) { await nav.clipboard.writeText(url); }
-    } catch { /* user dismissed */ }
-    setInfo(`Live booking link: ${url}`);
+    try { if (nav?.share) await nav.share({ url, title: 'My Hearby booking' }); else if (nav?.clipboard) await nav.clipboard.writeText(url); } catch { /* dismissed */ }
+    setInfo(`Live booking link copied: ${url}`);
   });
-
-  const triggerSos = () => act(async () => {
-    await api(`/v1/bookings/${b.id}/sos`, { method: 'POST', token: session!.token });
-    setSos(true);
-  });
-
+  const triggerSos = () => act(async () => { await api(`/v1/bookings/${b.id}/sos`, { method: 'POST', token: session!.token }); setSos(true); });
   const report = () => act(async () => {
     await api('/v1/reports', { method: 'POST', token: session!.token, body: { reportedHandle: other, bookingId: b.id, reason: reason.trim() } });
     setReporting(false); setReason(''); setInfo(`Report sent about @${other}. Their trusted badge is on hold while it is reviewed.`);
   });
+  const rate = () => act(async () => { await api(`/v1/bookings/${b.id}/rate`, { method: 'POST', token: session!.token, body: { rating: stars } }); });
 
-  const rate = () => act(async () => {
-    await api(`/v1/bookings/${b.id}/rate`, { method: 'POST', token: session!.token, body: { rating: stars } });
-  });
+  // ---- the current step: one figure, one line, one primary action ----
+  let current: React.ReactNode = null;
+  if (cancelled) current = <Big label="Cancelled" value="—" sub="This booking was cancelled" />;
+  else if (b.state === 'accepted') current = isWorker
+    ? <><Big label="Head over" value={`~${etaMin} min`} sub={`@${b.residentHandle} is expecting you. Tap when you set off`} />
+        <PrimaryButton title="On my way" icon="route" size="lg" busy={busy} onPress={() => act(() => event('on_the_way'))} /></>
+    : <><Big label="Your arrival code" value={secret ?? '····'} sub={`@${b.workerHandle} accepted. Read this code to them at your door; it proves they really came`} code />
+        <T size={13} tone="muted">They will tap “On my way” when they set off</T></>;
+  else if (b.state === 'on_the_way') current = isWorker ? (
+    b.proofMethod ? (
+      <><Big label="Presence proven" value="✓" sub={`By ${b.proofMethod === 'radio' ? 'RadioPrint' : b.proofMethod === 'sound' ? 'the sound handshake' : 'the code'}`} />
+        <PrimaryButton title="Confirm arrival" size="lg" busy={busy} label={`Confirm arrival. Presence proven by ${b.proofMethod === 'radio' ? 'RadioPrint' : b.proofMethod === 'sound' ? 'the sound handshake' : 'the code'}`} onPress={() => act(() => event('arrived'))} /></>
+    ) : !askCode ? (
+      <><Big label="Time to the door" value={etaText} sub="Tap when you are at the door" />
+        <PrimaryButton title="I've arrived" icon="door" size="lg" busy={busy} onPress={arrivedTap} /></>
+    ) : (
+      <View style={{ gap: 16 }}>
+        <T weight={500}>Prove you are at the door</T>
+        {hearSupported().play && (
+          <View style={{ gap: 6 }}>
+            <Button title="Play sound handshake" icon="sound" onPress={playHandshake} disabled={busy} label="Play the sound handshake so the resident's phone can hear you" />
+            <T size={12} tone="muted">A short high chirp the resident's phone listens for. Works in the same room</T>
+          </View>
+        )}
+        <View style={{ gap: 6 }}>
+          <T size={13} weight={500} tone="secondary">Or type the 4-digit code the resident reads to you</T>
+          <TextInput value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4} placeholder="0000"
+            placeholderTextColor={colors.hairlineStrong} accessibilityLabel="4-digit presence code"
+            style={{ fontFamily: font.mono, fontSize: 32, letterSpacing: 8, color: colors.text, height: 56, width: 180, paddingHorizontal: 12, borderRadius: radius.control, borderWidth: 1, borderColor: colors.hairlineStrong }} />
+        </View>
+        <PrimaryButton title="Confirm arrival" size="lg" busy={busy} disabled={code.length !== 4} onPress={confirmArrival} />
+      </View>
+    )
+  ) : (
+    <><Big label="Your arrival code" value={secret ?? '····'} sub={`@${b.workerHandle} is on the way, about ${etaText} left. Read this code to them at your door`} code />
+      {!b.proofMethod && hearSupported().listen && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <Button title={hearing ? 'Listening…' : 'Listen for my worker'} icon="mic" onPress={listen} disabled={!!hearing} />
+          <T size={12} tone="muted">Or let your phone hear their chirp at the door</T>
+        </View>
+      )}
+      {hearing && <Note>{hearing}</Note>}</>
+  );
+  else if (b.state === 'arrived') current = isWorker
+    ? <><Big label="At the door" value="✓" sub="Presence verified. Do the job, then mark it done" />
+        <PrimaryButton title="Mark done" icon="check" size="lg" busy={busy} onPress={() => act(() => event('done'))} /></>
+    : <Big label="At your door" value="✓" sub={`@${b.workerHandle} is there and present-verified`} />;
+  else if (b.state === 'done') current = isWorker
+    ? <Big label="Done" value={b.workerPayoutPaise != null ? rupees(b.workerPayoutPaise) : '—'} sub={`Your payout. Waiting for @${b.residentHandle} to confirm and rate`} />
+    : (
+      <View style={{ gap: 12 }}>
+        <T weight={500}>How did @{b.workerHandle} do?</T>
+        <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel="Rating">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Pressable key={n} accessibilityRole="radio" accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`} accessibilityState={{ selected: stars === n, checked: stars === n }} onPress={() => setStars(n)}
+              style={{ width: 44, height: 44, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', borderWidth: 1,
+                borderColor: stars >= n ? colors.accent : colors.hairlineStrong, backgroundColor: stars >= n ? colors.accentTint : colors.card }}>
+              <Icon name="star" size={18} color={stars >= n ? colors.accent : colors.muted} />
+            </Pressable>
+          ))}
+        </View>
+        <T size={12} tone="muted">Your rating is marked present-verified because the arrival was proven</T>
+        <PrimaryButton title="Confirm done and rate" size="lg" busy={busy} onPress={rate} />
+      </View>
+    );
+  else if (b.state === 'rated') current = (
+    <><Big label="All done" value={b.rating ? `${b.rating}/5` : '✓'} sub="Thanks for keeping the channel honest" />
+      <Button title={isWorker ? 'Back to offers' : 'Back to the channel'} icon="back" onPress={() => router.replace((isWorker ? '/offers' : '/tune') as never)} /></>
+  );
 
-  const cardStyle = (i: number): ViewStyle => ({
-    opacity: reached >= i ? 1 : 0.35,
-    ...tilt(i % 2 ? 5 : -5, i % 2 ? -7 : 7, reduced, i % 2 ? 1.2 : -1.2),
-    marginLeft: reduced ? 0 : (i % 2) * 24,
-    marginRight: reduced ? 0 : ((i + 1) % 2) * 24,
-    boxShadow: '0 30px 60px -20px rgba(0,0,0,0.25)',
-    transitionProperty: 'transform, opacity', transitionDuration: '700ms',
-  } as unknown as ViewStyle);
+  const stateBadge = cancelled ? <Badge tone="negative">Cancelled</Badge> : b.state === 'rated' ? <Badge tone="positive">Complete</Badge> : <Badge tone="accent">{STEP[b.state]?.name ?? b.state}</Badge>;
 
   return (
-    <Screen>
-      <Label>{isWorker ? 'Your job' : 'Your booking'}{b.isOutOfRange ? ' · out of range' : ''}</Label>
-      <Text style={{ fontSize: 26, fontWeight: '900', letterSpacing: -1 }}>{b.trade} · {b.description}</Text>
-      {sosAlert && <Card tint="#ffd1cc" label="SOS alert"><Text style={{ fontWeight: '800', fontSize: 16 }}>{sosAlert}</Text></Card>}
-
-      {/* Trust: the other party */}
-      <Card label={`Trust card for ${other}`}>
-        <Label>{isWorker ? 'Resident' : `Your ${b.workerTrade}`}</Label>
-        <Text style={{ fontSize: 22, fontWeight: '800' }}>@{other}</Text>
-        {!isWorker && <Body color={colors.muted}>{trustLabel(b.workerJobs, b.workerVerifiedJobs, b.workerTrustLevel)}</Body>}
-        {!isWorker && b.workerRating != null && (
-          <Text accessibilityLabel={`Average rating ${b.workerRating.toFixed(1)}, present-verified reviews`} style={{ marginTop: 6, fontSize: 14 }}>
-            ★ {b.workerRating.toFixed(1)}  <Text style={{ color: '#0a7a4f', fontWeight: '800' }}>✓ Present-verified</Text>
-          </Text>
-        )}
-      </Card>
-
-      {cancelled ? (
-        <Card tint="#dcdcd9"><Big size={48}>Cancelled</Big><Body>This booking was cancelled{b.state === 'cancelled' ? '.' : ''}</Body></Card>
-      ) : (
-        <View style={{ gap: 14, paddingVertical: 8 }} accessibilityLabel="Booking progress">
-          {ORDER.map((st, i) => {
-            const on = reached >= i;
-            const current = reached === i;
-            let big = '', sub = '';
-            if (st === 'accepted') { big = rupees(b.pricePaise); sub = isWorker ? `You get ${b.workerPayoutPaise != null ? rupees(b.workerPayoutPaise) : '…'} after Hearby's ${b.isOutOfRange ? '15' : '10'}% commission` : 'Upfront price'; }
-            if (st === 'on_the_way') { big = `${etaBig} min`; sub = reached >= 2 ? 'Reached your door' : 'ETA'; }
-            if (st === 'arrived') { big = isWorker ? (reached >= 2 ? '✓' : '4 digits') : (reached >= 2 ? '✓' : (secret ?? '····')); sub = isWorker ? 'Sound handshake, or the code from the resident' : 'Your presence code. Read it to the worker at your door.'; }
-            if (st === 'done') { big = b.commissionPaise != null ? rupees(b.commissionPaise) : '—'; sub = 'Hearby commission'; }
-            if (st === 'rated') { big = b.rating ? `${b.rating}★` : '★'; sub = b.rating ? 'Rated · present-verified' : 'Rate the job'; }
-            return (
-              <View key={st} accessible accessibilityLabel={`${NAMES[st]}: ${on ? 'reached' : 'not yet'}. ${big}. ${sub}`}
-                style={[{ backgroundColor: current ? (st === 'arrived' ? colors.mint : colors.white) : colors.card, borderRadius: radius.card, padding: 18 }, cardStyle(i)]}>
-                <Label>{NAMES[st]}</Label>
-                <Big size={52} color={on ? colors.ink : colors.muted}>{big}</Big>
-                <Body color={colors.muted} style={{ fontSize: 13 }}>{sub}</Body>
+    <Page eyebrow={<View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>{stateBadge}{b.isOutOfRange && <Badge>Out of range</Badge>}</View>}
+      title={`${cap(b.trade)} · ${b.description}`}
+      context={`${isWorker ? 'Your job for' : 'Your booking with'} @${other} · ${rupees(b.pricePaise)} upfront`}>
+      {sosAlert && <ErrorNote message={sosAlert} />}
+      <Grid cols={[3, 2]}>
+        <View style={{ gap: 16 }}>
+          <Panel label="Booking progress">
+            {!cancelled && <Stepper reached={reached} wide={wide} />}
+            <View style={{ gap: 16, paddingTop: cancelled ? 0 : 8 }}>{current}</View>
+            <ErrorNote message={err} />
+            {info && <Note>{info}</Note>}
+          </Panel>
+          <Panel title="Money" meta={b.isOutOfRange ? 'out of range · 15 %' : 'in range · 10 %'}>
+            <Line k="Upfront price" v={rupees(b.pricePaise)} />
+            <Line k="Hearby commission" v={b.commissionPaise != null ? rupees(b.commissionPaise) : `${b.isOutOfRange ? 15 : 10} % when done`} />
+            <Line k={isWorker ? 'You get' : 'Worker gets'} v={b.workerPayoutPaise != null ? rupees(b.workerPayoutPaise) : 'when done'} last />
+            <T size={12} tone="muted">Paid to the worker in cash or UPI. In-app payments are planned, not built</T>
+          </Panel>
+          {!cancelled && <Panel title="Booking chat" meta="just you two"><ChatView bookingId={b.id} /></Panel>}
+        </View>
+        <View style={{ gap: 16 }}>
+          <Panel title={isWorker ? 'Resident' : `Your ${b.workerTrade}`} label={`Trust card for ${other}`}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Avatar handle={other} size={40} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <T size={16} weight={500}>@{other}</T>
+                {!isWorker && <T size={13} tone="secondary">{trustLabel(b.workerJobs, b.workerVerifiedJobs, b.workerTrustLevel)}</T>}
+                {isWorker && <T size={13} tone="secondary">Neighbour on your channel</T>}
               </View>
-            );
-          })}
+            </View>
+            {!isWorker && b.workerRating != null && (
+              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }} accessible accessibilityLabel={`Average rating ${b.workerRating.toFixed(1)}, present-verified reviews`}>
+                <Icon name="star" color={colors.accent} />
+                <T mono weight={500}>{b.workerRating.toFixed(1)}</T>
+                <Badge tone="positive">Present-verified</Badge>
+              </View>
+            )}
+          </Panel>
+          {!cancelled && b.state !== 'rated' && (
+            <Panel title="Stay safe" label="Safety tools">
+              <View style={{ gap: 8 }}>
+                <Button title="Share live booking" icon="share" full onPress={share} disabled={busy} />
+                <Button title={`SOS · ${HELPLINE}`} icon="alert" variant="danger" full label={`SOS. Alerts the other party and shows the ${HELPLINE} helpline`} onPress={triggerSos} disabled={busy} />
+                <Button title="Report" icon="flag" variant="ghost" full onPress={() => setReporting((v) => !v)} label={`Report ${other}`} />
+                {!isWorker && b.state === 'accepted' && <Button title="Cancel booking" icon="x" variant="ghost" full disabled={busy} onPress={() => act(() => event('cancel'))} />}
+              </View>
+              {sos && (
+                <View style={{ gap: 8 }} accessibilityRole="alert">
+                  <T weight={500} tone="negative">SOS recorded. The other party has been alerted</T>
+                  <Button title={`Call ${HELPLINE} now`} icon="phone" variant="danger" onPress={() => { void Linking.openURL(`tel:${HELPLINE}`); }} label={`Call emergency helpline ${HELPLINE}`} />
+                </View>
+              )}
+              {reporting && (
+                <View style={{ gap: 8 }}>
+                  <Field label="What happened?" value={reason} onChangeText={setReason} maxLength={500} multiline accessibilityLabel="Report reason" style={{ minHeight: 80 }} />
+                  <Button title="Send report" variant="danger" disabled={busy || reason.trim().length === 0} onPress={report} />
+                </View>
+              )}
+            </Panel>
+          )}
         </View>
-      )}
+      </Grid>
+    </Page>
+  );
+}
 
-      <ErrorNote message={err} />
-      {info && <Body color="#0a7a4f" style={{ fontWeight: '600' }}>{info}</Body>}
+function Big({ label, value, sub, code }: { label: string; value: string; sub: string; code?: boolean }) {
+  return (
+    <View style={{ gap: 4 }}>
+      <T size={13} tone="secondary">{label}</T>
+      <T mono size={code ? 48 : 40} weight={500} style={code ? { letterSpacing: 6 } : undefined}>{value}</T>
+      <T size={14} tone="secondary">{sub}</T>
+    </View>
+  );
+}
 
-      {/* The single primary action */}
-      {isWorker && !cancelled && b.state === 'accepted' && <PrimaryButton title="On my way" busy={busy} onPress={() => act(() => event('on_the_way'))} />}
-      {isWorker && !cancelled && b.state === 'on_the_way' && b.proofMethod && (
-        <PrimaryButton title="Confirm arrival" busy={busy} label={`Confirm arrival. Presence proven by ${b.proofMethod === 'radio' ? 'RadioPrint' : b.proofMethod === 'sound' ? 'the sound handshake' : 'the code'}`} onPress={() => act(() => event('arrived'))} />
-      )}
-      {isWorker && !cancelled && b.state === 'on_the_way' && !b.proofMethod && !askCode && <PrimaryButton title="I've arrived" busy={busy} onPress={arrivedTap} />}
-      {isWorker && b.state === 'on_the_way' && askCode && !b.proofMethod && (
-        <Card label="Prove you are at the door">
-          <Label>Prove you are at the door</Label>
-          {hearSupported().play && (
-            <View style={{ marginVertical: 8 }}>
-              <GhostButton title="Play sound handshake" tone="blue" onPress={playHandshake} disabled={busy} label="Play the sound handshake so the resident's phone can hear you" />
-              <Body color={colors.muted} style={{ fontSize: 12, marginTop: 6 }}>A short high-pitched chirp, about the same room. This is sound, not radio.</Body>
+function Stepper({ reached, wide }: { reached: number; wide: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start' }} accessibilityLabel="Booking steps">
+      {ORDER.map((st, i) => {
+        const done = reached > i || (reached === i && st === 'rated');
+        const cur = reached === i && st !== 'rated';
+        const c = done ? colors.positive : cur ? colors.accent : colors.muted;
+        return (
+          <View key={st} style={{ flex: 1, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`${STEP[st]!.name}: ${done ? 'done' : cur ? 'now' : 'not yet'}`}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%' }}>
+              <View style={{ flex: 1, height: 2, backgroundColor: i === 0 ? 'transparent' : reached >= i ? colors.positive : colors.hairline }} />
+              <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: c,
+                backgroundColor: done ? colors.positiveTint : cur ? colors.accentTint : colors.card }}>
+                <Icon name={done ? 'check' : STEP[st]!.icon} size={14} color={c} />
+              </View>
+              <View style={{ flex: 1, height: 2, backgroundColor: i === ORDER.length - 1 ? 'transparent' : reached > i ? colors.positive : colors.hairline }} />
             </View>
-          )}
-          <Label>Or ask for the 4-digit code</Label>
-          <TextInput value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4} placeholder="0000"
-            accessibilityLabel="4-digit presence code" style={{ fontSize: 48, fontWeight: '900', letterSpacing: 10, paddingVertical: 8 }} />
-          <PrimaryButton title="Confirm arrival" busy={busy} disabled={code.length !== 4} onPress={confirmArrival} />
-        </Card>
-      )}
-      {!isWorker && b.state === 'on_the_way' && !b.proofMethod && hearSupported().listen && (
-        <Card label="Hear handshake">
-          <Label>Hear handshake</Label>
-          <Body color={colors.muted}>When your worker is at the door, listen for their chirp. It proves they are really there.</Body>
-          <View style={{ marginTop: 8 }}><GhostButton title={hearing ? 'Listening…' : 'Listen for my worker'} tone="blue" onPress={listen} disabled={!!hearing} /></View>
-          {hearing && <Body style={{ marginTop: 6, fontWeight: '600' }}>{hearing}</Body>}
-        </Card>
-      )}
-      {isWorker && b.state === 'arrived' && <PrimaryButton title="Mark done" busy={busy} onPress={() => act(() => event('done'))} />}
-      {isWorker && b.state === 'done' && <Body color={colors.muted}>Waiting for @{b.residentHandle} to confirm and rate.</Body>}
-      {!isWorker && b.state === 'done' && (
-        <Card label="Rate the job">
-          <Label>Rate @{b.workerHandle}</Label>
-          <View style={{ flexDirection: 'row', gap: 6, marginVertical: 10 }} accessibilityRole="radiogroup">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <Pressable key={n} accessibilityRole="radio" accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`} accessibilityState={{ selected: stars === n }} onPress={() => setStars(n)}
-                style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: stars >= n ? colors.orange : '#dcdcd9' }}>
-                <Text style={{ fontSize: 24, color: colors.white }}>★</Text>
-              </Pressable>
-            ))}
+            {wide || cur ? <T size={12} weight={cur ? 500 : 400} tone={cur ? 'primary' : 'muted'} style={{ textAlign: 'center' }}>{STEP[st]!.name}</T> : null}
           </View>
-          <PrimaryButton title="Confirm done and rate" busy={busy} onPress={rate} />
-        </Card>
-      )}
-      {b.state === 'rated' && (
-        <View style={{ gap: 10 }}>
-          <Body style={{ fontWeight: '700' }}>All done. Thanks for keeping the channel honest.</Body>
-          <GhostButton title={isWorker ? 'Back to offers' : 'Back to the channel'} onPress={() => router.replace((isWorker ? '/offers' : '/tune') as never)} />
-        </View>
-      )}
+        );
+      })}
+    </View>
+  );
+}
 
-      {/* Trust and safety */}
-      {!cancelled && b.state !== 'rated' && (
-        <Card label="Safety tools">
-          <Label>Stay safe</Label>
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-            <GhostButton title="Share live booking" tone="blue" onPress={share} disabled={busy} />
-            <GhostButton title={`SOS · ${HELPLINE}`} tone="danger" label={`SOS. Alerts the other party and shows the ${HELPLINE} helpline`} onPress={triggerSos} disabled={busy} />
-            <GhostButton title="Report" onPress={() => setReporting((v) => !v)} label={`Report ${other}`} />
-            {!isWorker && b.state === 'accepted' && <GhostButton title="Cancel booking" tone="danger" disabled={busy} onPress={() => act(() => event('cancel'))} />}
-          </View>
-          {sos && (
-            <View style={{ marginTop: 12, gap: 8 }} accessibilityRole="alert">
-              <Text style={{ fontWeight: '800', fontSize: 16 }}>SOS recorded. The other party has been alerted.</Text>
-              <GhostButton title={`Call ${HELPLINE} now`} tone="danger" onPress={() => { void Linking.openURL(`tel:${HELPLINE}`); }} label={`Call emergency helpline ${HELPLINE}`} />
-            </View>
-          )}
-          {reporting && (
-            <View style={{ marginTop: 12, gap: 8 }}>
-              <TextInput value={reason} onChangeText={setReason} maxLength={500} multiline placeholder="What happened?" accessibilityLabel="Report reason"
-                style={{ backgroundColor: colors.canvas, borderRadius: radius.small, padding: 12, minHeight: 70 }} />
-              <GhostButton title="Send report" tone="danger" disabled={busy || reason.trim().length === 0} onPress={report} />
-            </View>
-          )}
-        </Card>
-      )}
-
-      {!cancelled && <ChatView bookingId={b.id} />}
-    </Screen>
+function Line({ k, v, last }: { k: string; v: string; last?: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 32, alignItems: 'center', borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.hairline }}>
+      <T size={13} tone="secondary">{k}</T>
+      <T mono size={13} weight={500}>{v}</T>
+    </View>
   );
 }
